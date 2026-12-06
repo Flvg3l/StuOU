@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LexiForge AI — Sinh viên Trường Đại học Mở TP.HCM (HCMCOU)</title>
+  <title>StuOU — Sinh viên Trường Đại học Mở TP.HCM (HCMCOU)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -44,13 +44,14 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <!-- App Logo -->
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#114b9b] to-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm shrink-0">
-          L
+        <!-- App Logo from File (with SVG fallback) -->
+        <div class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-sm shrink-0 overflow-hidden p-1">
+          <img src="./logo.png" alt="Logo StuOU" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span class="hidden w-full h-full bg-gradient-to-br from-[#114b9b] to-indigo-600 text-white font-extrabold text-base items-center justify-center rounded-lg">S</span>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">LexiForge <span class="text-[#114b9b] dark:text-sky-400">AI</span></h1>
+            <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight text-[#114b9b] dark:text-sky-400">StuOU</h1>
             <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#114b9b]/10 text-[#114b9b] dark:bg-sky-500/15 dark:text-sky-300 border border-[#114b9b]/20 dark:border-sky-400/20">
               HCMCOU Student Project
             </span>
@@ -565,25 +566,21 @@
           </h2>
           <div class="w-14 h-1.5 rounded-full bg-amber-500 mt-2.5 mb-2"></div>
           <p class="text-sm text-slate-500 dark:text-slate-400">
-            Sản phẩm học thuật do <strong>Sinh viên Trường Đại học Mở TP. Hồ Chí Minh (HCMCOU)</strong> thiết kế & phát triển.
+            <strong>StuOU</strong> — Sản phẩm học thuật do <strong>Sinh viên Trường Đại học Mở TP. Hồ Chí Minh (HCMCOU)</strong> thiết kế & phát triển.
           </p>
         </div>
 
         <!-- HCMCOU Institutional Stamp Card -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-3">
-          <svg class="w-11 h-11 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Trường Đại học Mở TP. Hồ Chí Minh">
-            <!-- Orbit Ring Back -->
-            <path d="M14 78 C 8 60, 42 35, 86 27 C 106 23, 116 29, 111 40" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-            <!-- Left Book Page -->
-            <path d="M34 24 C 44 21, 53 23, 59 27 L 59 83 C 53 79, 44 77, 34 80 Z" fill="#114b9b" class="dark:fill-sky-400"/>
-            <!-- Right Book Page -->
-            <path d="M61 27 C 67 21, 76 19, 84 21 L 84 77 C 76 75, 67 77, 61 83 Z" fill="#114b9b" class="dark:fill-sky-400"/>
-            <!-- Book Outer Cover Lines -->
-            <path d="M87 22 L 87 79 C 77 77, 68 80, 60 86 C 52 80, 43 79, 34 83" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="2.5" fill="none"/>
-            <path d="M34 87 C 43 83, 52 84, 60 90 C 68 84, 77 81, 87 83" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="2.5" fill="none"/>
-            <!-- Orbit Ring Front -->
-            <path d="M111 40 C 105 55, 68 77, 29 84 C 16 86, 12 82, 14 76" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="7.5" stroke-linecap="round" fill="none"/>
-          </svg>
+          <div class="w-11 h-11 shrink-0 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-1">
+            <img src="./logo.png" alt="Logo Trường Đại học Mở TP. Hồ Chí Minh" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg class="hidden w-full h-full" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 78 C 8 60, 42 35, 86 27 C 106 23, 116 29, 111 40" stroke="#114b9b" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M34 24 C 44 21, 53 23, 59 27 L 59 83 C 53 79, 44 77, 34 80 Z" fill="#114b9b"/>
+              <path d="M61 27 C 67 21, 76 19, 84 21 L 84 77 C 76 75, 67 77, 61 83 Z" fill="#114b9b"/>
+              <path d="M111 40 C 105 55, 68 77, 29 84 C 16 86, 12 82, 14 76" stroke="#114b9b" stroke-width="7.5" stroke-linecap="round"/>
+            </svg>
+          </div>
           <div>
             <div class="text-[11px] font-extrabold tracking-tight text-[#114b9b] dark:text-sky-400 uppercase leading-snug">
               Trường Đại học Mở TP. Hồ Chí Minh
@@ -592,7 +589,7 @@
               Ho Chi Minh City Open University
             </div>
             <div class="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-0.5">
-              Tác giả: Sinh viên Khoa CNTT • HCMCOU
+              Dự án: StuOU • Sinh viên HCMCOU
             </div>
           </div>
         </div>
@@ -701,15 +698,15 @@
   <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <!-- Vector Logo of Ho Chi Minh City Open University -->
-        <svg class="w-9 h-9 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Trường Đại học Mở TP. Hồ Chí Minh">
-          <path d="M14 78 C 8 60, 42 35, 86 27 C 106 23, 116 29, 111 40" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-          <path d="M34 24 C 44 21, 53 23, 59 27 L 59 83 C 53 79, 44 77, 34 80 Z" fill="#114b9b" class="dark:fill-sky-400"/>
-          <path d="M61 27 C 67 21, 76 19, 84 21 L 84 77 C 76 75, 67 77, 61 83 Z" fill="#114b9b" class="dark:fill-sky-400"/>
-          <path d="M87 22 L 87 79 C 77 77, 68 80, 60 86 C 52 80, 43 79, 34 83" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="2.5" fill="none"/>
-          <path d="M34 87 C 43 83, 52 84, 60 90 C 68 84, 77 81, 87 83" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="2.5" fill="none"/>
-          <path d="M111 40 C 105 55, 68 77, 29 84 C 16 86, 12 82, 14 76" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="7.5" stroke-linecap="round" fill="none"/>
-        </svg>
+        <div class="w-9 h-9 shrink-0 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-1">
+          <img src="./logo.png" alt="Logo Trường Đại học Mở TP. Hồ Chí Minh" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg class="hidden w-full h-full" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 78 C 8 60, 42 35, 86 27 C 106 23, 116 29, 111 40" stroke="#114b9b" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M34 24 C 44 21, 53 23, 59 27 L 59 83 C 53 79, 44 77, 34 80 Z" fill="#114b9b"/>
+            <path d="M61 27 C 67 21, 76 19, 84 21 L 84 77 C 76 75, 67 77, 61 83 Z" fill="#114b9b"/>
+            <path d="M111 40 C 105 55, 68 77, 29 84 C 16 86, 12 82, 14 76" stroke="#114b9b" stroke-width="7.5" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div class="text-left">
           <div class="text-xs font-extrabold tracking-tight text-[#114b9b] dark:text-sky-400 uppercase">
             Trường Đại học Mở TP. Hồ Chí Minh
@@ -722,9 +719,9 @@
 
       <div class="text-center sm:text-right text-xs text-slate-500 dark:text-slate-400">
         <p class="font-semibold text-slate-700 dark:text-slate-300">
-          Sản phẩm được xây dựng bởi <span class="text-[#114b9b] dark:text-sky-400">Sinh viên Trường Đại học Mở TP.HCM</span>
+          <strong>StuOU</strong> — Xây dựng bởi <span class="text-[#114b9b] dark:text-sky-400">Sinh viên Trường Đại học Mở TP.HCM</span>
         </p>
-        <p class="text-[11px] mt-0.5">LexiForge AI • EdTech & Responsible AI Initiative (2026)</p>
+        <p class="text-[11px] mt-0.5">EdTech & Responsible AI Initiative (2026)</p>
       </div>
     </div>
   </footer>
@@ -862,10 +859,10 @@
 
     // ==================== STATE MANAGEMENT ====================
     const STORAGE_KEYS = {
-      VOCAB: 'lexiforge_vocab_v2',
-      API_KEY: 'lexiforge_gemini_key_v1',
-      THEME: 'lexiforge_theme_v1',
-      ACCENT: 'lexiforge_accent_v1'
+      VOCAB: 'stuou_vocab_v1',
+      API_KEY: 'stuou_gemini_key_v1',
+      THEME: 'stuou_theme_v1',
+      ACCENT: 'stuou_accent_v1'
     };
 
     let state = {
@@ -896,7 +893,7 @@
       }
 
       try {
-        const saved = localStorage.getItem(STORAGE_KEYS.VOCAB) || localStorage.getItem('lexiforge_vocab_v1');
+        const saved = localStorage.getItem(STORAGE_KEYS.VOCAB) || localStorage.getItem('lexiforge_vocab_v2') || localStorage.getItem('lexiforge_vocab_v1');
         if (saved) {
           const parsed = JSON.parse(saved);
           state.vocab = Array.isArray(parsed) && parsed.length > 0 ? parsed : structuredClone(SEED_VOCABULARY);
@@ -1936,7 +1933,7 @@ Return a strict JSON array of objects with this exact schema:
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `lexiforge-hcmcou-vocab-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `stuou-vocab-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Đã xuất file backup JSON!', 'success');
