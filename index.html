@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexiForge AI — Sinh viên Trường Đại học Mở TP.HCM (HCMCOU)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    .perspective-1000 { perspective: 1200px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .flashcard-inner { transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .toast-enter { animation: slideInUp 0.3s ease forwards; }
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- App Logo -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#114b9b] to-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm shrink-0">
+          L
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">LexiForge <span class="text-[#114b9b] dark:text-sky-400">AI</span></h1>
+            <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#114b9b]/10 text-[#114b9b] dark:bg-sky-500/15 dark:text-sky-300 border border-[#114b9b]/20 dark:border-sky-400/20">
+              HCMCOU Student Project
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Phát triển bởi Sinh viên ĐH Mở TP.HCM • CEFR A1–C2</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (Desktop) -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-sm font-medium">
+        <button onclick="switchMode('flashcards')" id="nav-flashcards" class="mode-btn px-3 py-1.5 rounded-lg transition-all">Flashcards</button>
+        <button onclick="switchMode('quiz')" id="nav-quiz" class="mode-btn px-3 py-1.5 rounded-lg transition-all">Mini Quiz</button>
+        <button onclick="switchMode('hub')" id="nav-hub" class="mode-btn px-3 py-1.5 rounded-lg transition-all">✨ Mở rộng & PDF</button>
+        <button onclick="switchMode('table')" id="nav-table" class="mode-btn px-3 py-1.5 rounded-lg transition-all">Kho từ</button>
+        <button onclick="switchMode('canvas')" id="nav-canvas" class="mode-btn px-3 py-1.5 rounded-lg transition-all flex items-center gap-1">
+          <span>🛡️</span><span>Canvas AI An Toàn</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleAccent()" id="btn-accent" title="Đổi giọng phát âm Anh-Mỹ / Anh-Anh" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          🇺🇸 US
+        </button>
+        <button onclick="openApiModal()" id="btn-api-status" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <span id="api-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">API Key</span>
+        </button>
+        <button onclick="toggleTheme()" title="Chuyển chế độ Sáng/Tối" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Mode Nav -->
+    <div class="md:hidden flex border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1.5 gap-1 overflow-x-auto text-xs font-medium">
+      <button onclick="switchMode('flashcards')" id="mnav-flashcards" class="mmode-btn flex-1 py-1.5 px-2 rounded-lg whitespace-nowrap">Flashcards</button>
+      <button onclick="switchMode('quiz')" id="mnav-quiz" class="mmode-btn flex-1 py-1.5 px-2 rounded-lg whitespace-nowrap">Mini Quiz</button>
+      <button onclick="switchMode('hub')" id="mnav-hub" class="mmode-btn flex-1 py-1.5 px-2 rounded-lg whitespace-nowrap">✨ Mở rộng</button>
+      <button onclick="switchMode('table')" id="mnav-table" class="mmode-btn flex-1 py-1.5 px-2 rounded-lg whitespace-nowrap">Kho từ</button>
+      <button onclick="switchMode('canvas')" id="mnav-canvas" class="mmode-btn flex-1 py-1.5 px-2 rounded-lg whitespace-nowrap">🛡️ Canvas AI</button>
+    </div>
+  </header>
+
+  <!-- FILTER BAR (Visible on Flashcards & Quiz) -->
+  <section id="filter-bar" class="bg-white dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-3 justify-between">
+      <div class="flex flex-wrap items-center gap-2.5 flex-1">
+        <div class="flex items-center gap-1.5">
+          <label for="filter-topic" class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Chủ đề</label>
+          <select id="filter-topic" onchange="applyFilters()" class="text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#114b9b] max-w-[220px] truncate"></select>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <label for="filter-level" class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Trình độ</label>
+          <select id="filter-level" onchange="applyFilters()" class="text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#114b9b]">
+            <option value="ALL">Tất cả (A1–C2)</option>
+            <option value="A1">A1 — Sơ cấp</option>
+            <option value="A2">A2 — Cơ bản</option>
+            <option value="B1">B1 — Trung cấp</option>
+            <option value="B2">B2 — Trung cao cấp</option>
+            <option value="C1">C1 — Cao cấp</option>
+            <option value="C2">C2 — Thành thạo</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <label for="filter-status" class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Trạng thái</label>
+          <select id="filter-status" onchange="applyFilters()" class="text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#114b9b]">
+            <option value="ALL">Tất cả từ</option>
+            <option value="new">Chưa thuộc (Cần ôn)</option>
+            <option value="mastered">Đã thuộc</option>
+            <option value="custom">🔥 Từ hay quên</option>
+            <option value="ai">✨ Từ do AI sinh</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Progress Summary -->
+      <div class="flex items-center gap-3 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Tiến độ:</span>
+          <span id="progress-text" class="font-bold text-[#114b9b] dark:text-sky-400">0/0</span>
+        </div>
+        <div class="w-24 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-[#114b9b] dark:bg-sky-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: FLASHCARDS ==================== -->
+    <section id="view-flashcards" class="view-section">
+      <div id="fc-empty" class="hidden max-w-lg mx-auto text-center py-16 px-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-4xl mb-3">📭</div>
+        <h3 class="text-lg font-bold mb-1">Không có từ vựng nào khớp bộ lọc</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">Hãy thử chọn trình độ "Tất cả", đổi trạng thái, hoặc dùng AI để tạo thêm từ mới cho chủ đề này.</p>
+        <div class="flex flex-wrap justify-center gap-2.5">
+          <button onclick="resetFilters()" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Đặt lại bộ lọc</button>
+          <button onclick="switchMode('hub')" class="px-4 py-2 text-sm font-medium rounded-xl bg-[#114b9b] text-white hover:bg-[#0d3b7a] transition">✨ Tạo từ bằng AI / PDF</button>
+        </div>
+      </div>
+
+      <div id="fc-stage" class="max-w-2xl mx-auto">
+        <div class="flex items-center justify-between mb-3 text-xs text-slate-500 dark:text-slate-400">
+          <span id="fc-counter" class="font-semibold">Thẻ 1 / 10</span>
+          <div class="flex items-center gap-2">
+            <button onclick="shuffleFiltered()" class="px-2.5 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition font-medium">🔀 Xáo trộn</button>
+            <span class="hidden sm:inline text-slate-400">|</span>
+            <span class="hidden sm:inline">Phím tắt: <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[11px] font-mono">Space</kbd> Lật, <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[11px] font-mono">←/→</kbd> Chuyển, <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[11px] font-mono">A</kbd> Đọc</span>
+          </div>
+        </div>
+
+        <!-- 3D Card -->
+        <div class="perspective-1000 w-full h-[395px] sm:h-[415px] cursor-pointer select-none" onclick="flipCard()">
+          <div id="flashcard-inner" class="flashcard-inner relative w-full h-full transform-style-3d">
+            
+            <!-- FRONT FACE -->
+            <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="fc-level" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#114b9b]/10 text-[#114b9b] dark:bg-sky-900/50 dark:text-sky-300">B2</span>
+                  <span id="fc-topic" class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 truncate max-w-[170px]">IT & Software</span>
+                  <span id="fc-custom-badge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded-full bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">🔥 Hay quên</span>
+                  <span id="fc-ai-badge" class="hidden px-2.5 py-0.5 text-xs font-semibold rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300" title="Nội dung do AI tạo — hãy đối chiếu ngữ cảnh">✨ AI tạo</span>
+                </div>
+                <span id="fc-status-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0"></span>
+              </div>
+
+              <div class="text-center my-auto py-4">
+                <span id="fc-pos" class="text-xs uppercase tracking-widest font-semibold text-slate-400 dark:text-slate-500">noun</span>
+                <h2 id="fc-word" class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-1 mb-2 text-slate-900 dark:text-white break-words">Obfuscation</h2>
+                <p id="fc-phonetic" class="font-mono text-base sm:text-lg text-[#114b9b] dark:text-sky-400">/ˌɒb.fʌsˈkeɪ.ʃən/</p>
+
+                <div class="mt-6 flex items-center justify-center gap-3">
+                  <button onclick="event.stopPropagation(); speakCurrentWord(1.0)" class="px-4 py-2 rounded-xl bg-[#114b9b]/10 dark:bg-sky-950/60 text-[#114b9b] dark:text-sky-300 hover:bg-[#114b9b]/20 dark:hover:bg-sky-900/60 font-medium text-sm flex items-center gap-2 transition">
+                    <span>🔊</span> Nghe chuẩn
+                  </button>
+                  <button onclick="event.stopPropagation(); speakCurrentWord(0.7)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium text-sm flex items-center gap-1.5 transition" title="Nghe chậm tốc độ 0.7x">
+                    <span>🐢</span> 0.7x
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-center text-xs text-slate-400 dark:text-slate-500">
+                Nhấn vào thẻ hoặc phím <span class="font-mono">Space</span> để xem nghĩa & ví dụ
+              </div>
+            </div>
+
+            <!-- BACK FACE -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white dark:bg-slate-900 rounded-3xl border-2 border-[#114b9b]/30 dark:border-sky-800/80 shadow-lg p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+              <div class="flex items-center justify-between gap-2">
+                <span id="fc-back-word" class="font-bold text-lg text-[#114b9b] dark:text-sky-400">Obfuscation</span>
+                <span id="fc-ai-disclaimer" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  ⚠️ AI sinh — nên đối chiếu ngữ cảnh
+                </span>
+              </div>
+
+              <div class="my-auto space-y-3.5 py-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Nghĩa tiếng Việt</div>
+                  <p id="fc-meaning-vi" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white"></p>
+                </div>
+
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Định nghĩa tiếng Anh</div>
+                  <p id="fc-def-en" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#114b9b] dark:text-sky-400">Ví dụ thực tế</span>
+                    <button onclick="event.stopPropagation(); speakCurrentExample()" class="text-xs font-semibold text-[#114b9b] dark:text-sky-400 hover:underline flex items-center gap-1">
+                      🔊 Đọc câu
+                    </button>
+                  </div>
+                  <p id="fc-example-en" class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-relaxed"></p>
+                  <p id="fc-example-vi" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 italic"></p>
+                </div>
+
+                <div id="fc-source-box" class="hidden p-3 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-900/60 text-xs">
+                  <div class="font-bold text-teal-700 dark:text-teal-300 mb-0.5">📄 Câu gốc trong tài liệu PDF (Đối chiếu):</div>
+                  <p id="fc-source-quote" class="text-slate-600 dark:text-slate-300 italic line-clamp-2"></p>
+                </div>
+              </div>
+
+              <div class="text-center text-xs text-slate-400">Nhấn để lật lại mặt trước</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Flashcard Controls -->
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+            <button onclick="prevCard()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-sm transition flex-1 sm:flex-initial">← Trước</button>
+            <button onclick="nextCard()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium text-sm transition flex-1 sm:flex-initial">Tiếp →</button>
+          </div>
+
+          <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <button onclick="markCard('new')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 hover:bg-rose-100 dark:hover:bg-rose-900/60 font-semibold text-sm transition">
+              ↻ Chưa thuộc
+            </button>
+            <button onclick="markCard('mastered')" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+              ✓ Đã thuộc
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MINI QUIZ ==================== -->
+    <section id="view-quiz" class="view-section hidden">
+      <div class="max-w-2xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl font-bold">Luyện tập nhanh (Mini Quiz)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Sinh tự động từ bộ lọc Chủ đề & Trình độ hiện tại</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="quiz-type" onchange="startQuiz()" class="text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+              <option value="mixed">Trộn (Nghĩa + Điền từ)</option>
+              <option value="meaning">Chọn nghĩa tiếng Việt</option>
+              <option value="cloze">Điền từ vào chỗ trống</option>
+            </select>
+            <button onclick="startQuiz()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#114b9b] text-white hover:bg-[#0d3b7a] transition">Làm lại</button>
+          </div>
+        </div>
+
+        <div id="quiz-empty" class="hidden text-center py-14 px-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <p class="text-slate-500 dark:text-slate-400 mb-4">Cần ít nhất 1 từ vựng trong bộ lọc hiện tại để tạo bài Quiz.</p>
+          <button onclick="resetFilters()" class="px-4 py-2 text-sm font-medium rounded-xl bg-[#114b9b] text-white">Đặt lại bộ lọc</button>
+        </div>
+
+        <div id="quiz-card" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 mb-4">
+            <span id="quiz-progress">Câu 1 / 10</span>
+            <span id="quiz-score" class="text-emerald-600 dark:text-emerald-400">Điểm: 0</span>
+          </div>
+
+          <div class="mb-6">
+            <span id="quiz-badge" class="inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-[#114b9b]/10 text-[#114b9b] dark:bg-sky-900/50 dark:text-sky-300 mb-2">Chọn nghĩa đúng</span>
+            <div class="flex items-start justify-between gap-3">
+              <h3 id="quiz-question" class="text-xl sm:text-2xl font-bold leading-snug"></h3>
+              <button id="quiz-audio-btn" onclick="speakQuizWord()" class="shrink-0 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/40 text-sm transition" title="Nghe phát âm">🔊</button>
+            </div>
+            <p id="quiz-hint" class="text-sm text-slate-500 dark:text-slate-400 mt-1.5"></p>
+          </div>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+          <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-2xl text-sm"></div>
+
+          <div class="mt-6 flex justify-end">
+            <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-[#114b9b] hover:bg-[#0d3b7a] text-white font-semibold text-sm transition">Câu tiếp theo →</button>
+          </div>
+        </div>
+
+        <div id="quiz-result" class="hidden text-center py-12 px-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="text-5xl mb-3">🏆</div>
+          <h3 class="text-2xl font-extrabold mb-1">Hoàn thành bài luyện tập!</h3>
+          <p id="quiz-final-score" class="text-lg font-semibold text-[#114b9b] dark:text-sky-400 mb-2"></p>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Các từ trả lời sai vẫn được giữ ở trạng thái "Chưa thuộc" để bạn ôn lại.</p>
+          <div class="flex justify-center gap-3">
+            <button onclick="startQuiz()" class="px-5 py-2.5 rounded-xl bg-[#114b9b] hover:bg-[#0d3b7a] text-white font-semibold text-sm transition">Luyện tập lại</button>
+            <button onclick="switchMode('flashcards')" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-sm transition">Về Flashcards</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: VOCABULARY EXPANSION HUB ==================== -->
+    <section id="view-hub" class="view-section hidden">
+      <div class="mb-6">
+        <h2 class="text-2xl font-extrabold tracking-tight">Trung tâm Mở rộng Kho Từ vựng</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tích hợp lớp bảo vệ <strong>Responsible AI</strong>: Tự động ẩn danh PII (email, SĐT) và hỏi xác nhận quyền riêng tư trước khi gửi PDF lên AI.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <button onclick="switchHubTab('pdf')" id="hubtab-pdf" class="hub-tab px-4 py-2 rounded-xl text-sm font-semibold transition">📄 Quăng file PDF</button>
+        <button onclick="switchHubTab('custom')" id="hubtab-custom" class="hub-tab px-4 py-2 rounded-xl text-sm font-semibold transition">🔥 Thêm từ hay quên</button>
+        <button onclick="switchHubTab('ai')" id="hubtab-ai" class="hub-tab px-4 py-2 rounded-xl text-sm font-semibold transition">✨ AI Tạo theo chủ đề</button>
+      </div>
+
+      <!-- HUB A: PDF EXTRACTOR -->
+      <div id="hub-panel-pdf" class="hub-panel space-y-6">
+        <div class="p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🛡️</span>
+            <div>
+              <span class="font-bold text-teal-800 dark:text-teal-200">Lá chắn Bảo mật Dữ liệu (Canvas #5 & #6):</span>
+              <span class="text-teal-700 dark:text-teal-300">Tự động che email/SĐT (PII) trên trình duyệt và luôn hỏi xác nhận trước khi gửi nội dung PDF sang Gemini API.</span>
+            </div>
+          </div>
+          <label class="flex items-center gap-1.5 font-semibold text-teal-800 dark:text-teal-200 cursor-pointer">
+            <input type="checkbox" id="pii-redact-toggle" checked class="w-4 h-4 rounded text-teal-600" />
+            <span>Bật ẩn danh PII</span>
+          </label>
+        </div>
+
+        <div id="pdf-dropzone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-[#114b9b] dark:hover:border-sky-400 bg-white dark:bg-slate-900 rounded-3xl p-8 sm:p-12 text-center transition cursor-pointer">
+          <input type="file" id="pdf-input" accept="application/pdf" class="hidden" onchange="handlePdfSelect(event)" />
+          <div class="text-4xl mb-3">📑</div>
+          <h3 class="text-lg font-bold mb-1">Kéo thả file PDF vào đây hoặc nhấn để chọn</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            Đọc văn bản trực tiếp bằng <strong>PDF.js</strong>. Bạn có thể chọn gửi cho <strong>Gemini AI</strong> (đã lọc PII) hoặc chạy 100% cục bộ bằng <strong>Local NLP</strong>.
+          </p>
+          <button type="button" onclick="document.getElementById('pdf-input').click()" class="mt-5 px-5 py-2.5 rounded-xl bg-[#114b9b] hover:bg-[#0d3b7a] text-white font-semibold text-sm transition">
+            Chọn file PDF (.pdf)
+          </button>
+        </div>
+
+        <div id="pdf-loading" class="hidden p-6 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900 flex items-center gap-3">
+          <div class="w-5 h-5 border-2 border-[#114b9b] border-t-transparent rounded-full animate-spin"></div>
+          <span id="pdf-loading-text" class="text-sm font-medium text-[#114b9b] dark:text-sky-200">Đang trích xuất văn bản từ PDF...</span>
+        </div>
+
+        <div id="pdf-results-container" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h4 class="font-bold text-base">Từ vựng trích xuất từ PDF (Kiểm duyệt trước khi lưu)</h4>
+              <p id="pdf-mode-note" class="text-xs text-slate-500 dark:text-slate-400"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="pdf-topic-name" placeholder="Tên chủ đề..." class="text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5" />
+              <button onclick="savePdfWords()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Lưu các từ đã chọn</button>
+            </div>
+          </div>
+          <div id="pdf-words-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[440px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- HUB B: ADD CUSTOM WORD -->
+      <div id="hub-panel-custom" class="hub-panel hidden">
+        <div class="max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="text-lg font-bold">Thêm từ vựng cá nhân</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Chỉ cần gõ từ tiếng Anh rồi bấm nút AI để tự động điền đầy đủ thông tin.</p>
+            </div>
+            <button type="button" onclick="autoFillWordWithAI()" id="btn-ai-autofill" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#114b9b] to-indigo-600 hover:opacity-95 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <span>✨</span> Tự điền thông tin bằng AI
+            </button>
+          </div>
+
+          <form id="custom-word-form" onsubmit="saveCustomWord(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Từ vựng tiếng Anh *</label>
+                <input type="text" id="cw-word" required placeholder="vd: obfuscation, resilience..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Phiên âm (IPA)</label>
+                <input type="text" id="cw-phonetic" placeholder="vd: /ˌɒb.fʌsˈkeɪ.ʃən/" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-[#114b9b] focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Loại từ</label>
+                <input type="text" id="cw-pos" placeholder="n, v, adj..." value="n" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Chủ đề</label>
+                <input type="text" id="cw-topic" list="topic-suggestions" placeholder="Chọn hoặc gõ mới..." value="IT & Software" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none" />
+                <datalist id="topic-suggestions"></datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Trình độ (CEFR)</label>
+                <select id="cw-level" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none">
+                  <option value="A1">A1</option>
+                  <option value="A2">A2</option>
+                  <option value="B1">B1</option>
+                  <option value="B2" selected>B2</option>
+                  <option value="C1">C1</option>
+                  <option value="C2">C2</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Nghĩa tiếng Việt *</label>
+              <input type="text" id="cw-meaning-vi" required placeholder="vd: Sự làm rối mã nguồn / làm mơ hồ" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1">Định nghĩa tiếng Anh</label>
+              <input type="text" id="cw-def-en" placeholder="The action of making something obscure or unclear..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Câu ví dụ (Tiếng Anh)</label>
+                <textarea id="cw-ex-en" rows="2" placeholder="Attackers use code obfuscation to evade detection." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Dịch câu ví dụ</label>
+                <textarea id="cw-ex-vi" rows="2" placeholder="Kẻ tấn công dùng kỹ thuật làm rối mã để né phát hiện." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <label class="flex items-center gap-2 text-sm cursor-pointer select-none">
+                <input type="checkbox" id="cw-is-hard" checked class="w-4 h-4 rounded text-[#114b9b] focus:ring-[#114b9b]" />
+                <span>Gắn nhãn <span class="font-semibold text-orange-600 dark:text-orange-400">🔥 Hay quên</span> (ưu tiên ôn tập)</span>
+              </label>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#114b9b] hover:bg-[#0d3b7a] text-white font-semibold text-sm transition">
+                Lưu vào kho học
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- HUB C: AI TOPIC GENERATOR -->
+      <div id="hub-panel-ai" class="hub-panel hidden">
+        <div class="max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+          <h3 class="text-lg font-bold mb-1">Sinh bộ từ vựng bằng Gemini AI</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Nhập bất kỳ chủ đề nào (chuyên ngành, IELTS, giao tiếp...), AI sẽ tạo trọn bộ từ vựng chuẩn CEFR và nạp thẳng vào Flashcards.</p>
+
+          <form onsubmit="generateTopicWithAI(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Tên chủ đề muốn học *</label>
+              <input type="text" id="ai-topic-input" required placeholder="vd: Malware Analysis, IELTS Speaking Environment, Đàm phán lương..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm focus:ring-2 focus:ring-[#114b9b] focus:outline-none" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" onclick="document.getElementById('ai-topic-input').value='Red Teaming & Pentesting'" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition">Red Teaming & Pentesting</button>
+                <button type="button" onclick="document.getElementById('ai-topic-input').value='Machine Learning & Neural Networks'" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition">Machine Learning & Neural Networks</button>
+                <button type="button" onclick="document.getElementById('ai-topic-input').value='IELTS Academic Writing'" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition">IELTS Academic Writing</button>
+                <button type="button" onclick="document.getElementById('ai-topic-input').value='Tech Job Interview'" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/40 transition">Tech Job Interview</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Trình độ mục tiêu</label>
+                <select id="ai-level-input" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                  <option value="A1">A1 — Sơ cấp</option>
+                  <option value="A2">A2 — Cơ bản</option>
+                  <option value="B1">B1 — Trung cấp</option>
+                  <option value="B2" selected>B2 — Trung cao cấp</option>
+                  <option value="C1">C1 — Cao cấp</option>
+                  <option value="C2">C2 — Thành thạo</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Số lượng từ</label>
+                <select id="ai-count-input" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                  <option value="5">5 từ</option>
+                  <option value="10" selected>10 từ</option>
+                  <option value="15">15 từ</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-ai-generate" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#114b9b] to-indigo-600 hover:opacity-95 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>✨</span> Tạo bộ từ vựng ngay
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: VOCABULARY TABLE ==================== -->
+    <section id="view-table" class="view-section hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl font-bold">Quản lý Kho Từ vựng (<span id="table-total-count">0</span>)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tìm kiếm, xóa từ rác, sao lưu hoặc khôi phục dữ liệu JSON</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="table-search" oninput="renderTable()" placeholder="Tìm từ, nghĩa, chủ đề..." class="text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-1.5 focus:ring-2 focus:ring-[#114b9b] focus:outline-none w-52" />
+          <button onclick="exportJSON()" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">⬇ Xuất JSON</button>
+          <label class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
+            ⬆ Nhập JSON
+            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+          </label>
+          <button onclick="resetToSeed()" class="px-3 py-1.5 text-xs font-semibold rounded-xl text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Khôi phục gốc</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                <th class="py-3 px-4">Từ vựng</th>
+                <th class="py-3 px-4">Chủ đề & Cấp độ</th>
+                <th class="py-3 px-4">Nghĩa tiếng Việt</th>
+                <th class="py-3 px-4">Trạng thái</th>
+                <th class="py-3 px-4 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="vocab-table-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: CANVAS 6 CÂU HỎI (RESPONSIBLE AI) ==================== -->
+    <section id="view-canvas" class="view-section hidden">
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-1">
+            <span>NGÀY 3</span>
+            <span>•</span>
+            <span>AI AN TOÀN & CÓ TRÁCH NHIỆM</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Canvas 6 câu hỏi: từ vấn đề đến ý tưởng
+          </h2>
+          <div class="w-14 h-1.5 rounded-full bg-amber-500 mt-2.5 mb-2"></div>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Sản phẩm học thuật do <strong>Sinh viên Trường Đại học Mở TP. Hồ Chí Minh (HCMCOU)</strong> thiết kế & phát triển.
+          </p>
+        </div>
+
+        <!-- HCMCOU Institutional Stamp Card -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-3">
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Trường Đại học Mở TP. Hồ Chí Minh">
+            <!-- Orbit Ring Back -->
+            <path d="M14 78 C 8 60, 42 35, 86 27 C 106 23, 116 29, 111 40" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+            <!-- Left Book Page -->
+            <path d="M34 24 C 44 21, 53 23, 59 27 L 59 83 C 53 79, 44 77, 34 80 Z" fill="#114b9b" class="dark:fill-sky-400"/>
+            <!-- Right Book Page -->
+            <path d="M61 27 C 67 21, 76 19, 84 21 L 84 77 C 76 75, 67 77, 61 83 Z" fill="#114b9b" class="dark:fill-sky-400"/>
+            <!-- Book Outer Cover Lines -->
+            <path d="M87 22 L 87 79 C 77 77, 68 80, 60 86 C 52 80, 43 79, 34 83" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="2.5" fill="none"/>
+            <path d="M34 87 C 43 83, 52 84, 60 90 C 68 84, 77 81, 87 83" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="2.5" fill="none"/>
+            <!-- Orbit Ring Front -->
+            <path d="M111 40 C 105 55, 68 77, 29 84 C 16 86, 12 82, 14 76" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+          </svg>
+          <div>
+            <div class="text-[11px] font-extrabold tracking-tight text-[#114b9b] dark:text-sky-400 uppercase leading-snug">
+              Trường Đại học Mở TP. Hồ Chí Minh
+            </div>
+            <div class="text-[9.5px] font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">
+              Ho Chi Minh City Open University
+            </div>
+            <div class="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-0.5">
+              Tác giả: Sinh viên Khoa CNTT • HCMCOU
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Card Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm relative overflow-hidden">
+          <div class="absolute left-0 top-5 bottom-5 w-1.5 rounded-r-full bg-teal-600"></div>
+          <div class="pl-2">
+            <h3 class="text-base font-extrabold uppercase tracking-tight text-slate-900 dark:text-white">1. VẤN ĐỀ</h3>
+            <p class="text-xs font-semibold text-teal-700 dark:text-teal-400 mt-0.5 mb-3">Điều gì đang chưa ổn?</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Người học mất quá nhiều thời gian tra từ điển thủ công từ tài liệu PDF chuyên ngành, dễ quên thuật ngữ sâu (B2–C2) và thiếu công cụ ôn tập chủ động gắn đúng ngữ cảnh thực tế.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm relative overflow-hidden">
+          <div class="absolute left-0 top-5 bottom-5 w-1.5 rounded-r-full bg-amber-500"></div>
+          <div class="pl-2">
+            <h3 class="text-base font-extrabold uppercase tracking-tight text-slate-900 dark:text-white">2. NGƯỜI DÙNG</h3>
+            <p class="text-xs font-semibold text-amber-600 dark:text-amber-400 mt-0.5 mb-3">Ai chịu ảnh hưởng?</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Sinh viên đại học, người tự học ngoại ngữ chuyên ngành (IT, An ninh mạng, Kinh tế) và thí sinh ôn thi chứng chỉ (IELTS/TOEIC) cần nạp nhanh từ vựng từ giáo trình PDF.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm relative overflow-hidden">
+          <div class="absolute left-0 top-5 bottom-5 w-1.5 rounded-r-full bg-teal-600"></div>
+          <div class="pl-2">
+            <h3 class="text-base font-extrabold uppercase tracking-tight text-slate-900 dark:text-white">3. NGUYÊN NHÂN</h3>
+            <p class="text-xs font-semibold text-teal-700 dark:text-teal-400 mt-0.5 mb-3">Vì sao vấn đề tồn tại?</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Các ứng dụng từ vựng truyền thống chỉ cung cấp danh sách từ cố định, tách rời tài liệu của người học; trong khi việc tự soạn flashcard (IPA, nghĩa sát ngữ cảnh, ví dụ) tốn nhiều công sức.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm relative overflow-hidden">
+          <div class="absolute left-0 top-5 bottom-5 w-1.5 rounded-r-full bg-teal-600"></div>
+          <div class="pl-2">
+            <h3 class="text-base font-extrabold uppercase tracking-tight text-slate-900 dark:text-white">4. GIẢI PHÁP AI</h3>
+            <p class="text-xs font-semibold text-teal-700 dark:text-teal-400 mt-0.5 mb-3">AI làm phần việc nào?</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Tự động trích xuất 10–15 thuật ngữ đắt giá từ PDF, gán cấp độ CEFR (A1–C2), sinh IPA, nghĩa tiếng Việt sát ngữ cảnh và ví dụ song ngữ — kèm chế độ <strong>Local NLP Fallback</strong> khi không dùng AI.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm relative overflow-hidden">
+          <div class="absolute left-0 top-5 bottom-5 w-1.5 rounded-r-full bg-rose-700"></div>
+          <div class="pl-2">
+            <h3 class="text-base font-extrabold uppercase tracking-tight text-slate-900 dark:text-white">5. DỮ LIỆU</h3>
+            <p class="text-xs font-semibold text-rose-700 dark:text-rose-400 mt-0.5 mb-3">Cần dữ liệu gì, có quyền không?</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Văn bản trích xuất từ PDF người dùng tải lên và API Key cá nhân. Xử lý 100% <strong>Client-side</strong>, lưu cục bộ trong <code class="font-mono text-xs">localStorage</code>; chỉ gửi đoạn trích văn bản khi người dùng bấm xác nhận đồng ý.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm relative overflow-hidden">
+          <div class="absolute left-0 top-5 bottom-5 w-1.5 rounded-r-full bg-amber-500"></div>
+          <div class="pl-2">
+            <h3 class="text-base font-extrabold uppercase tracking-tight text-slate-900 dark:text-white">6. GIẢM THIỂU</h3>
+            <p class="text-xs font-semibold text-amber-600 dark:text-amber-400 mt-0.5 mb-3">Sai sót nghiêm trọng nhất và cách chặn?</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Chặn AI "ảo giác" bằng <code class="font-mono text-xs">JSON Schema</code>, gắn nhãn cảnh báo <em>AI tạo</em>, giữ câu gốc PDF để đối chiếu, tự động ẩn danh PII (email/SĐT) và có nút xóa nhanh API Key.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Highlight Banner -->
+      <div class="mt-6 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/70 p-5 sm:p-6">
+        <h4 class="text-base sm:text-lg font-extrabold text-rose-700 dark:text-rose-300 mb-3">
+          Câu hỏi: Nếu triển khai cho 1.000 người ngày mai, sai sót nghiêm trọng nhất có thể là gì?
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-rose-100 dark:border-rose-900/50">
+            <div class="font-bold text-slate-900 dark:text-white mb-1">1. Rò rỉ tài liệu nội bộ / dữ liệu định danh (PII Leak)</div>
+            <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed mb-2">
+              Người dùng kéo thả PDF hợp đồng hoặc nghiên cứu mật lên AI.
+            </p>
+            <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              ✓ Đã tích hợp: Hộp thoại xác nhận trước khi gửi PDF + Bộ lọc tự động che Email/SĐT ngay trên trình duyệt.
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-rose-100 dark:border-rose-900/50">
+            <div class="font-bold text-slate-900 dark:text-white mb-1">2. Dịch sai thuật ngữ chuyên sâu (Hallucination at Scale)</div>
+            <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed mb-2">
+              AI bịa nghĩa tiếng Việt nghe hợp lý nhưng sai ngữ cảnh chuyên ngành.
+            </p>
+            <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              ✓ Đã tích hợp: Nhãn cảnh báo trên Flashcard AI + Trích dẫn câu gốc từ PDF để người học tự kiểm chứng.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- INSTITUTIONAL FOOTER (HCMCOU STUDENT ATTRIBUTION) -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Vector Logo of Ho Chi Minh City Open University -->
+        <svg class="w-9 h-9 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Trường Đại học Mở TP. Hồ Chí Minh">
+          <path d="M14 78 C 8 60, 42 35, 86 27 C 106 23, 116 29, 111 40" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+          <path d="M34 24 C 44 21, 53 23, 59 27 L 59 83 C 53 79, 44 77, 34 80 Z" fill="#114b9b" class="dark:fill-sky-400"/>
+          <path d="M61 27 C 67 21, 76 19, 84 21 L 84 77 C 76 75, 67 77, 61 83 Z" fill="#114b9b" class="dark:fill-sky-400"/>
+          <path d="M87 22 L 87 79 C 77 77, 68 80, 60 86 C 52 80, 43 79, 34 83" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="2.5" fill="none"/>
+          <path d="M34 87 C 43 83, 52 84, 60 90 C 68 84, 77 81, 87 83" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="2.5" fill="none"/>
+          <path d="M111 40 C 105 55, 68 77, 29 84 C 16 86, 12 82, 14 76" stroke="#114b9b" class="dark:stroke-sky-400" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div class="text-left">
+          <div class="text-xs font-extrabold tracking-tight text-[#114b9b] dark:text-sky-400 uppercase">
+            Trường Đại học Mở TP. Hồ Chí Minh
+          </div>
+          <div class="text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400 uppercase border-t border-slate-200 dark:border-slate-700 pt-0.5 mt-0.5">
+            Ho Chi Minh City Open University
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center sm:text-right text-xs text-slate-500 dark:text-slate-400">
+        <p class="font-semibold text-slate-700 dark:text-slate-300">
+          Sản phẩm được xây dựng bởi <span class="text-[#114b9b] dark:text-sky-400">Sinh viên Trường Đại học Mở TP.HCM</span>
+        </p>
+        <p class="text-[11px] mt-0.5">LexiForge AI • EdTech & Responsible AI Initiative (2026)</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PDF PRIVACY CONSENT MODAL -->
+  <div id="pdf-consent-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-2.5 mb-2">
+        <span class="text-2xl">🛡️</span>
+        <h3 class="text-lg font-bold">Xác nhận Quyền riêng tư Dữ liệu PDF</h3>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
+        Bạn sắp gửi đoạn trích văn bản từ file <strong id="consent-filename" class="text-slate-800 dark:text-slate-200"></strong> tới Google Gemini API để phân tích từ vựng.
+      </p>
+      <div id="consent-pii-summary" class="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900 text-xs text-teal-800 dark:text-teal-200 mb-4"></div>
+      <p class="text-[11px] text-amber-700 dark:text-amber-300 mb-5">
+        ⚠️ Không gửi tài liệu chứa mật khẩu, bí mật kinh doanh hoặc dữ liệu nhạy cảm. Bạn có thể chọn xử lý 100% offline bằng Local NLP.
+      </p>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button onclick="resolvePdfConsent('cancel')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Hủy</button>
+        <button onclick="resolvePdfConsent('local')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#114b9b]/40 dark:border-sky-700 text-[#114b9b] dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition">⚡ Dùng Local NLP (Offline)</button>
+        <button onclick="resolvePdfConsent('ai')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#114b9b] hover:bg-[#0d3b7a] text-white transition">Đồng ý gửi Gemini AI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API KEY MODAL -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold">Cài đặt Gemini API Key</h3>
+        <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+        API Key được lưu cục bộ trong <code class="font-mono">localStorage</code> trên trình duyệt của bạn, chỉ gửi trực tiếp đến Google Gemini API để phân tích PDF và sinh từ vựng.
+      </p>
+      <div class="mb-4">
+        <label class="block text-xs font-semibold mb-1">Google Gemini API Key</label>
+        <input type="password" id="api-key-input" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-mono focus:ring-2 focus:ring-[#114b9b] focus:outline-none" />
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-xs font-medium text-[#114b9b] dark:text-sky-400 hover:underline">
+          → Lấy Gemini API Key miễn phí tại Google AI Studio ↗
+        </a>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button onclick="clearApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Xóa Key</button>
+        <div class="flex gap-2">
+          <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Đóng</button>
+          <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#114b9b] hover:bg-[#0d3b7a] text-white transition">Lưu API Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // ==================== PDF.JS WORKER CONFIG ====================
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // ==================== BUILT-IN SEED DATABASE (60 WORDS, A1-C2) ====================
+    const SEED_VOCABULARY = [
+      // --- IT & SOFTWARE (12) ---
+      { id: 'it-1', word: 'software', phonetic: '/ˈsɒft.weər/', partOfSpeech: 'n', topic: 'IT & Software', level: 'A1', meaning_vi: 'Phần mềm', definition_en: 'Programs and operating information used by a computer.', example_en: 'Make sure you install the latest software on your laptop.', example_vi: 'Hãy đảm bảo bạn cài đặt phần mềm mới nhất trên laptop.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-2', word: 'keyboard', phonetic: '/ˈkiː.bɔːd/', partOfSpeech: 'n', topic: 'IT & Software', level: 'A1', meaning_vi: 'Bàn phím', definition_en: 'A panel of keys used to operate a computer.', example_en: 'She prefers a mechanical keyboard for coding.', example_vi: 'Cô ấy thích dùng bàn phím cơ để lập trình.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-3', word: 'database', phonetic: '/ˈdeɪ.tə.beɪs/', partOfSpeech: 'n', topic: 'IT & Software', level: 'A2', meaning_vi: 'Cơ sở dữ liệu', definition_en: 'A structured set of data held in a computer.', example_en: 'All user profiles are stored in a relational database.', example_vi: 'Tất cả hồ sơ người dùng được lưu trong cơ sở dữ liệu quan hệ.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-4', word: 'deploy', phonetic: '/dɪˈplɔɪ/', partOfSpeech: 'v', topic: 'IT & Software', level: 'A2', meaning_vi: 'Triển khai (hệ thống/ứng dụng)', definition_en: 'To move software into a live production environment.', example_en: 'The team will deploy the new update tonight.', example_vi: 'Nhóm sẽ triển khai bản cập nhật mới vào tối nay.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-5', word: 'framework', phonetic: '/ˈfreɪm.wɜːk/', partOfSpeech: 'n', topic: 'IT & Software', level: 'B1', meaning_vi: 'Bộ khung phát triển phần mềm', definition_en: 'A basic conceptual structure used to build software applications.', example_en: 'React is a popular framework for building user interfaces.', example_vi: 'React là một framework phổ biến để xây dựng giao diện người dùng.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-6', word: 'debugging', phonetic: '/ˌdiːˈbʌɡ.ɪŋ/', partOfSpeech: 'n', topic: 'IT & Software', level: 'B1', meaning_vi: 'Gỡ lỗi chương trình', definition_en: 'The process of identifying and removing errors from computer code.', example_en: 'He spent three hours debugging a memory leak in C++.', example_vi: 'Anh ấy mất ba tiếng để gỡ lỗi rò rỉ bộ nhớ trong C++.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-7', word: 'latency', phonetic: '/ˈleɪ.tən.si/', partOfSpeech: 'n', topic: 'IT & Software', level: 'B2', meaning_vi: 'Độ trễ (mạng/hệ thống)', definition_en: 'The delay before a transfer of data begins following an instruction.', example_en: 'Low latency is critical for real-time multiplayer games.', example_vi: 'Độ trễ thấp cực kỳ quan trọng đối với game trực tuyến thời gian thực.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-8', word: 'scalability', phonetic: '/ˌskeɪ.ləˈbɪl.ə.ti/', partOfSpeech: 'n', topic: 'IT & Software', level: 'B2', meaning_vi: 'Khả năng mở rộng quy mô', definition_en: 'The capacity of a system to handle a growing amount of work.', example_en: 'Cloud architecture improves the scalability of web services.', example_vi: 'Kiến trúc đám mây cải thiện khả năng mở rộng của các dịch vụ web.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-9', word: 'concurrency', phonetic: '/kənˈkʌr.ən.si/', partOfSpeech: 'n', topic: 'IT & Software', level: 'C1', meaning_vi: 'Tính đồng thời (xử lý đa tác vụ)', definition_en: 'The ability of a system to execute multiple tasks during overlapping time periods.', example_en: 'Go provides built-in primitives to simplify concurrency.', example_vi: 'Ngôn ngữ Go cung cấp các thành phần tích hợp giúp đơn giản hóa xử lý đồng thời.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-10', word: 'refactoring', phonetic: '/ˌriːˈfæk.tər.ɪŋ/', partOfSpeech: 'n', topic: 'IT & Software', level: 'C1', meaning_vi: 'Tái cấu trúc mã nguồn', definition_en: 'Restructuring existing code without changing its external behavior.', example_en: 'Regular refactoring prevents technical debt from piling up.', example_vi: 'Tái cấu trúc mã thường xuyên giúp ngăn nợ kỹ thuật tích tụ.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-11', word: 'idempotency', phonetic: '/ˌaɪ.dɛmˈpoʊ.tən.si/', partOfSpeech: 'n', topic: 'IT & Software', level: 'C2', meaning_vi: 'Tính lũy đẳng (gọi nhiều lần vẫn ra 1 kết quả)', definition_en: 'A property whereby an operation can be applied multiple times without changing the result beyond the initial application.', example_en: 'Payment APIs rely on idempotency keys to avoid duplicate charges.', example_vi: 'Các API thanh toán dựa vào khóa lũy đẳng để tránh trừ tiền hai lần.', status: 'new', isCustom: false, isAI: false },
+      { id: 'it-12', word: 'polymorphism', phonetic: '/ˌpɒl.iˈmɔː.fɪ.zəm/', partOfSpeech: 'n', topic: 'IT & Software', level: 'C2', meaning_vi: 'Tính đa hình (trong OOP)', definition_en: 'The provision of a single interface to entities of different types in programming.', example_en: 'Polymorphism allows different subclasses to respond uniquely to the same method call.', example_vi: 'Tính đa hình cho phép các lớp con khác nhau phản hồi riêng biệt với cùng một lời gọi phương thức.', status: 'new', isCustom: false, isAI: false },
+
+      // --- CYBERSECURITY & INFOSEC (14) ---
+      { id: 'sec-1', word: 'password', phonetic: '/ˈpɑːs.wɜːd/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'A1', meaning_vi: 'Mật khẩu', definition_en: 'A secret word or phrase used to gain access to a system.', example_en: 'Never reuse the same password across different websites.', example_vi: 'Đừng bao giờ dùng lại cùng một mật khẩu cho các trang web khác nhau.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-2', word: 'virus', phonetic: '/ˈvaɪə.rəs/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'A1', meaning_vi: 'Vi-rút máy tính', definition_en: 'A piece of malicious code capable of copying itself and harming a system.', example_en: 'Opening unknown email attachments can infect your PC with a virus.', example_vi: 'Mở tệp đính kèm email lạ có thể khiến máy tính nhiễm vi-rút.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-3', word: 'firewall', phonetic: '/ˈfaɪə.wɔːl/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'A2', meaning_vi: 'Tường lửa', definition_en: 'A network security system that monitors and controls incoming and outgoing traffic.', example_en: 'The corporate firewall blocked the unauthorized connection attempt.', example_vi: 'Tường lửa công ty đã chặn nỗ lực kết nối trái phép.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-4', word: 'breach', phonetic: '/briːtʃ/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'A2', meaning_vi: 'Sự cố rò rỉ / xâm nhập dữ liệu', definition_en: 'An incident in which unauthorized parties gain access to confidential data.', example_en: 'The company reported a major data breach affecting millions of users.', example_vi: 'Công ty báo cáo một vụ rò rỉ dữ liệu lớn ảnh hưởng hàng triệu người dùng.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-5', word: 'phishing', phonetic: '/ˈfɪʃ.ɪŋ/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'B1', meaning_vi: 'Tấn công giả mạo (lừa đảo đánh cắp thông tin)', definition_en: 'The fraudulent practice of sending deceptive messages to steal sensitive information.', example_en: 'Employees received training to spot sophisticated phishing emails.', example_vi: 'Nhân viên được đào tạo để nhận diện các email giả mạo tinh vi.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-6', word: 'encryption', phonetic: '/ɪnˈkrɪp.ʃən/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'B1', meaning_vi: 'Sự mã hóa dữ liệu', definition_en: 'The process of converting information into a secret code to prevent unauthorized access.', example_en: 'End-to-end encryption keeps your private messages secure.', example_vi: 'Mã hóa đầu cuối giúp giữ an toàn cho các tin nhắn riêng tư của bạn.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-7', word: 'vulnerability', phonetic: '/ˌvʌl.nər.əˈbɪl.ə.ti/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'B2', meaning_vi: 'Lỗ hổng bảo mật', definition_en: 'A weakness in a system that can be exploited by a threat actor.', example_en: 'Security researchers patched a critical vulnerability in the web server.', example_vi: 'Các nhà nghiên cứu bảo mật đã vá một lỗ hổng nghiêm trọng trên máy chủ web.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-8', word: 'authentication', phonetic: '/ɔːˌθen.tɪˈkeɪ.ʃən/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'B2', meaning_vi: 'Sự xác thực danh tính', definition_en: 'The process of verifying the identity of a user or device.', example_en: 'Multi-factor authentication significantly reduces account takeovers.', example_vi: 'Xác thực đa yếu tố giúp giảm đáng kể nguy cơ chiếm đoạt tài khoản.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-9', word: 'obfuscation', phonetic: '/ˌɒb.fʌsˈkeɪ.ʃən/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'C1', meaning_vi: 'Kỹ thuật làm rối mã nguồn (che giấu logic)', definition_en: 'The deliberate act of making code difficult for humans or analysis tools to understand.', example_en: 'Malware authors rely on obfuscation to evade static signature detection.', example_vi: 'Kẻ viết mã độc dựa vào kỹ thuật làm rối mã để né tránh phát hiện tĩnh.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-10', word: 'exfiltration', phonetic: '/ˌeks.fɪlˈtreɪ.ʃən/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'C1', meaning_vi: 'Sự tuồn / đánh cắp dữ liệu ra ngoài', definition_en: 'The unauthorized transfer of data from a computer or network.', example_en: 'The red team simulated DNS exfiltration to test network monitoring.', example_vi: 'Đội red team mô phỏng việc tuồn dữ liệu qua DNS để kiểm tra hệ thống giám sát mạng.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-11', word: 'adversarial', phonetic: '/ˌæd.vəˈseə.ri.əl/', partOfSpeech: 'adj', topic: 'Cybersecurity & InfoSec', level: 'C1', meaning_vi: 'Mang tính đối kháng (trong tấn công AI/bảo mật)', definition_en: 'Involving opposition or specially crafted inputs designed to fool a system or AI model.', example_en: 'Adversarial prompts can bypass safety guardrails in large language models.', example_vi: 'Các câu lệnh đối kháng có thể vượt qua lớp rào chắn an toàn của mô hình ngôn ngữ lớn.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-12', word: 'zero-day', phonetic: '/ˈzɪə.rəʊ deɪ/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'C2', meaning_vi: 'Lỗ hổng chưa từng được biết đến / chưa có bản vá', definition_en: 'A previously unknown software flaw exploited before the vendor releases a fix.', example_en: 'State-sponsored groups often hoard zero-day exploits for high-value targets.', example_vi: 'Các nhóm tin tặc được nhà nước hậu thuẫn thường tích trữ lỗ hổng zero-day cho mục tiêu giá trị cao.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-13', word: 'polymorphic', phonetic: '/ˌpɒl.iˈmɔː.fɪk/', partOfSpeech: 'adj', topic: 'Cybersecurity & InfoSec', level: 'C2', meaning_vi: 'Đa hình (mã độc tự biến đổi chữ ký)', definition_en: 'Describing malware that constantly changes its identifiable features to evade detection.', example_en: 'Polymorphic malware rewrites its own decryption routine on every infection.', example_vi: 'Mã độc đa hình tự viết lại đoạn giải mã của nó sau mỗi lần lây nhiễm.', status: 'new', isCustom: false, isAI: false },
+      { id: 'sec-14', word: 'steganography', phonetic: '/ˌsteɡ.əˈnɒɡ.rə.fi/', partOfSpeech: 'n', topic: 'Cybersecurity & InfoSec', level: 'C2', meaning_vi: 'Kỹ thuật giấu tin (trong ảnh, âm thanh...)', definition_en: 'The practice of concealing secret messages or payloads within ordinary non-secret files.', example_en: 'Attackers used steganography to hide malicious scripts inside PNG images.', example_vi: 'Kẻ tấn công dùng kỹ thuật giấu tin để ẩn kịch bản độc hại bên trong ảnh PNG.', status: 'new', isCustom: false, isAI: false },
+
+      // --- NATURE & ENVIRONMENT (11) ---
+      { id: 'nat-1', word: 'forest', phonetic: '/ˈfɒr.ɪst/', partOfSpeech: 'n', topic: 'Nature & Environment', level: 'A1', meaning_vi: 'Khu rừng', definition_en: 'A large area covered chiefly with trees and undergrowth.', example_en: 'Tropical forests produce a huge amount of the world’s oxygen.', example_vi: 'Rừng nhiệt đới tạo ra một lượng lớn oxy cho thế giới.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-2', word: 'climate', phonetic: '/ˈklaɪ.mət/', partOfSpeech: 'n', topic: 'Nature & Environment', level: 'A1', meaning_vi: 'Khí hậu', definition_en: 'The general weather conditions prevailing in an area over a long period.', example_en: 'Vietnam has a warm tropical climate in the south.', example_vi: 'Việt Nam có khí hậu nhiệt đới ấm áp ở miền Nam.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-3', word: 'pollution', phonetic: '/pəˈluː.ʃən/', partOfSpeech: 'n', topic: 'Nature & Environment', level: 'A2', meaning_vi: 'Sự ô nhiễm', definition_en: 'The presence of harmful or poisonous substances in the environment.', example_en: 'Air pollution in big cities poses serious health risks.', example_vi: 'Ô nhiễm không khí ở các thành phố lớn gây ra rủi ro sức khỏe nghiêm trọng.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-4', word: 'recycle', phonetic: '/ˌriːˈsaɪ.kəl/', partOfSpeech: 'v', topic: 'Nature & Environment', level: 'A2', meaning_vi: 'Tái chế', definition_en: 'To convert waste into reusable material.', example_en: 'We should separate plastic bottles so they are easier to recycle.', example_vi: 'Chúng ta nên phân loại chai nhựa để chúng dễ tái chế hơn.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-5', word: 'ecosystem', phonetic: '/ˈiː.kəʊˌsɪs.təm/', partOfSpeech: 'n', topic: 'Nature & Environment', level: 'B1', meaning_vi: 'Hệ sinh thái', definition_en: 'A biological community of interacting organisms and their physical environment.', example_en: 'Coral reefs support a remarkably diverse marine ecosystem.', example_vi: 'Các rạn san hô nâng đỡ một hệ sinh thái biển vô cùng đa dạng.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-6', word: 'renewable', phonetic: '/rɪˈnjuː.ə.bəl/', partOfSpeech: 'adj', topic: 'Nature & Environment', level: 'B1', meaning_vi: 'Có thể tái tạo (năng lượng)', definition_en: 'Not depleted when used, such as solar or wind energy.', example_en: 'Investing in renewable energy lowers carbon emissions.', example_vi: 'Đầu tư vào năng lượng tái tạo giúp giảm phát thải carbon.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-7', word: 'biodiversity', phonetic: '/ˌbaɪ.əʊ.daɪˈvɜː.sə.ti/', partOfSpeech: 'n', topic: 'Nature & Environment', level: 'B2', meaning_vi: 'Đa dạng sinh học', definition_en: 'The variety of plant and animal life in a particular habitat.', example_en: 'Habitat loss is the primary threat to global biodiversity.', example_vi: 'Mất môi trường sống là mối đe dọa hàng đầu đối với đa dạng sinh học toàn cầu.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-8', word: 'deforestation', phonetic: '/diːˌfɒr.ɪˈsteɪ.ʃən/', partOfSpeech: 'n', topic: 'Nature & Environment', level: 'B2', meaning_vi: 'Nạn phá rừng', definition_en: 'The action of clearing a wide area of trees.', example_en: 'Rapid deforestation accelerates soil erosion and flooding.', example_vi: 'Nạn phá rừng nhanh chóng thúc đẩy xói mòn đất và lũ lụt.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-9', word: 'mitigation', phonetic: '/ˌmɪt.ɪˈɡeɪ.ʃən/', partOfSpeech: 'n', topic: 'Nature & Environment', level: 'C1', meaning_vi: 'Sự giảm thiểu (tác động xấu)', definition_en: 'The action of reducing the severity or seriousness of something.', example_en: 'Climate change mitigation requires coordinated international policies.', example_vi: 'Giảm thiểu biến đổi khí hậu đòi hỏi các chính sách quốc tế đồng bộ.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-10', word: 'anthropogenic', phonetic: '/ˌæn.θrə.pəˈdʒen.ɪk/', partOfSpeech: 'adj', topic: 'Nature & Environment', level: 'C1', meaning_vi: 'Do con người gây ra', definition_en: 'Originating in human activity, especially regarding environmental impact.', example_en: 'Scientists link rising sea temperatures to anthropogenic greenhouse gases.', example_vi: 'Các nhà khoa học liên kết việc tăng nhiệt độ biển với khí nhà kính do con người tạo ra.', status: 'new', isCustom: false, isAI: false },
+      { id: 'nat-11', word: 'sequestration', phonetic: '/ˌsiː.kwesˈtreɪ.ʃən/', partOfSpeech: 'n', topic: 'Nature & Environment', level: 'C2', meaning_vi: 'Sự hấp thụ và lưu trữ (carbon)', definition_en: 'The natural or artificial process of capturing and storing atmospheric carbon dioxide.', example_en: 'Mangrove forests excel at long-term carbon sequestration.', example_vi: 'Rừng ngập mặn cực kỳ hiệu quả trong việc hấp thụ và lưu trữ carbon dài hạn.', status: 'new', isCustom: false, isAI: false },
+
+      // --- URBAN & RURAL LIFE (11) ---
+      { id: 'urb-1', word: 'traffic', phonetic: '/ˈtræf.ɪk/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'A1', meaning_vi: 'Giao thông', definition_en: 'Vehicles moving on a public highway or street.', example_en: 'The morning traffic in downtown is always heavy.', example_vi: 'Giao thông buổi sáng ở trung tâm thành phố luôn đông đúc.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-2', word: 'village', phonetic: '/ˈvɪl.ɪdʒ/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'A1', meaning_vi: 'Ngôi làng', definition_en: 'A small community or group of houses in a rural area.', example_en: 'My grandparents still live in a peaceful coastal village.', example_vi: 'Ông bà tôi vẫn sống ở một ngôi làng ven biển yên bình.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-3', word: 'commute', phonetic: '/kəˈmjuːt/', partOfSpeech: 'v', topic: 'Urban & Rural Life', level: 'A2', meaning_vi: 'Di chuyển đi làm/đi học hàng ngày', definition_en: 'To travel some distance between one’s home and place of work regularly.', example_en: 'Thousands of workers commute into the city by scooter.', example_vi: 'Hàng nghìn người lao động di chuyển vào thành phố bằng xe máy.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-4', word: 'suburb', phonetic: '/ˈsʌb.ɜːb/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'A2', meaning_vi: 'Vùng ngoại ô', definition_en: 'An outlying residential district of a city.', example_en: 'Many young families buy houses in the suburbs for more space.', example_vi: 'Nhiều gia đình trẻ mua nhà ở ngoại ô để có không gian rộng hơn.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-5', word: 'infrastructure', phonetic: '/ˈɪn.frəˌstrʌk.tʃər/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'B1', meaning_vi: 'Cơ sở hạ tầng', definition_en: 'The basic physical structures needed for a society to operate, such as roads and power.', example_en: 'Public transit infrastructure needs major upgrades to ease jams.', example_vi: 'Cơ sở hạ tầng giao thông công cộng cần nâng cấp lớn để giảm ùn tắc.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-6', word: 'agriculture', phonetic: '/ˈæɡ.rɪ.kʌl.tʃər/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'B1', meaning_vi: 'Nông nghiệp', definition_en: 'The science or practice of farming and cultivating soil for crops.', example_en: 'Smart sensors are transforming traditional agriculture in the Mekong Delta.', example_vi: 'Cảm biến thông minh đang chuyển đổi nền nông nghiệp truyền thống ở Đồng bằng sông Cửu Long.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-7', word: 'congestion', phonetic: '/kənˈdʒes.tʃən/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'B2', meaning_vi: 'Sự tắc nghẽn (giao thông)', definition_en: 'The state of being overcrowded, especially with traffic.', example_en: 'Building metro lines helps alleviate urban traffic congestion.', example_vi: 'Xây dựng các tuyến metro giúp giảm bớt tình trạng tắc nghẽn giao thông đô thị.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-8', word: 'gentrification', phonetic: '/ˌdʒen.trɪ.fɪˈkeɪ.ʃən/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'B2', meaning_vi: 'Sự chỉnh trang đô thị (khiến giá nhà tăng cao)', definition_en: 'The process of renovating a neighborhood so it conforms to wealthier tastes, often displacing locals.', example_en: 'Rapid gentrification drove up rents in the historic district.', example_vi: 'Quá trình chỉnh trang đô thị nhanh chóng đã đẩy giá thuê nhà ở khu phố cổ lên cao.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-9', word: 'metropolis', phonetic: '/məˈtrɒp.əl.ɪs/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'C1', meaning_vi: 'Đô thị lớn / thủ phủ', definition_en: 'A very large, densely populated, and economically vital city.', example_en: 'Ho Chi Minh City has grown into a vibrant Southeast Asian metropolis.', example_vi: 'TP. Hồ Chí Minh đã phát triển thành một đô thị lớn sôi động của Đông Nam Á.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-10', word: 'agrarian', phonetic: '/əˈɡreə.ri.ən/', partOfSpeech: 'adj', topic: 'Urban & Rural Life', level: 'C1', meaning_vi: 'Thuộc về nông nghiệp / ruộng đất', definition_en: 'Relating to cultivated land or the cultivation of land.', example_en: 'The region shifted from an agrarian economy to high-tech manufacturing.', example_vi: 'Khu vực này đã chuyển dịch từ nền kinh tế nông nghiệp sang sản xuất công nghệ cao.', status: 'new', isCustom: false, isAI: false },
+      { id: 'urb-11', word: 'conurbation', phonetic: '/ˌkɒn.ɜːˈbeɪ.ʃən/', partOfSpeech: 'n', topic: 'Urban & Rural Life', level: 'C2', meaning_vi: 'Vùng đại đô thị liên kết', definition_en: 'An extended urban area formed by the merging of several towns or cities.', example_en: 'High-speed rail connects every hub across the vast coastal conurbation.', example_vi: 'Đường sắt cao tốc kết nối mọi trung tâm xuyên suốt vùng đại đô thị ven biển rộng lớn.', status: 'new', isCustom: false, isAI: false },
+
+      // --- BUSINESS & STARTUPS (12) ---
+      { id: 'biz-1', word: 'profit', phonetic: '/ˈprɒf.ɪt/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'A1', meaning_vi: 'Lợi nhuận', definition_en: 'A financial gain, especially the difference between revenue and costs.', example_en: 'The small café made a steady profit in its first year.', example_vi: 'Quán cà phê nhỏ đã đạt lợi nhuận ổn định ngay trong năm đầu tiên.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-2', word: 'market', phonetic: '/ˈmɑː.kɪt/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'A1', meaning_vi: 'Thị trường', definition_en: 'An arena in which commercial dealings and demand for products occur.', example_en: 'They researched the local market before launching their app.', example_vi: 'Họ đã nghiên cứu thị trường địa phương trước khi ra mắt ứng dụng.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-3', word: 'budget', phonetic: '/ˈbʌdʒ.ɪt/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'A2', meaning_vi: 'Ngân sách', definition_en: 'An estimate of income and expenditure for a set period of time.', example_en: 'Early-stage founders must operate on a tight budget.', example_vi: 'Các nhà sáng lập giai đoạn đầu phải vận hành với ngân sách eo hẹp.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-4', word: 'startup', phonetic: '/ˈstɑːt.ʌp/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'A2', meaning_vi: 'Công ty khởi nghiệp', definition_en: 'A newly established business designed to grow rapidly.', example_en: 'Their AI startup won first place at the university innovation contest.', example_vi: 'Startup AI của họ đã giành giải nhất tại cuộc thi đổi mới sáng tạo của trường.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-5', word: 'revenue', phonetic: '/ˈrev.ən.juː/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'B1', meaning_vi: 'Doanh thu', definition_en: 'Income generated from normal business operations.', example_en: 'Subscription plans provide predictable monthly recurring revenue.', example_vi: 'Các gói đăng ký mang lại doanh thu định kỳ hàng tháng dễ dự đoán.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-6', word: 'investor', phonetic: '/ɪnˈves.tər/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'B1', meaning_vi: 'Nhà đầu tư', definition_en: 'A person or organization that puts money into a venture expecting a return.', example_en: 'We pitched our prototype to an angel investor yesterday.', example_vi: 'Chúng tôi đã trình bày bản mẫu cho một nhà đầu tư thiên thần hôm qua.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-7', word: 'bootstrap', phonetic: '/ˈbuːt.stræp/', partOfSpeech: 'v', topic: 'Business & Startups', level: 'B2', meaning_vi: 'Tự lực khởi nghiệp (không gọi vốn ngoài)', definition_en: 'To start and grow a business using personal savings and revenue without external funding.', example_en: 'They chose to bootstrap the company to retain full equity.', example_vi: 'Họ chọn tự lực khởi nghiệp để giữ toàn bộ cổ phần.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-8', word: 'valuation', phonetic: '/ˌvæl.juˈeɪ.ʃən/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'B2', meaning_vi: 'Định giá (doanh nghiệp)', definition_en: 'An estimation of the financial worth of a company or asset.', example_en: 'After Series A funding, the startup reached a $10 million valuation.', example_vi: 'Sau vòng gọi vốn Series A, startup đạt mức định giá 10 triệu USD.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-9', word: 'monetization', phonetic: '/ˌmʌn.ɪ.taɪˈzeɪ.ʃən/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'C1', meaning_vi: 'Chiến lược kiếm tiền từ sản phẩm', definition_en: 'The process of converting a product, service, or audience into revenue.', example_en: 'Freemium pricing is a common monetization strategy for SaaS tools.', example_vi: 'Mô hình miễn phí kèm tính năng trả phí là chiến lược kiếm tiền phổ biến của công cụ SaaS.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-10', word: 'disruption', phonetic: '/dɪsˈrʌp.ʃən/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'C1', meaning_vi: 'Sự đổi mới mang tính đột phá / phá vỡ thị trường', definition_en: 'Radical change to an existing industry brought about by innovation.', example_en: 'Generative AI is causing massive disruption in customer support.', example_vi: 'AI tạo sinh đang tạo ra sự đột phá lớn trong mảng chăm sóc khách hàng.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-11', word: 'fiduciary', phonetic: '/fɪˈdjuː.ʃər.i/', partOfSpeech: 'adj', topic: 'Business & Startups', level: 'C2', meaning_vi: 'Thuộc trách nhiệm ủy thác (đặt lợi ích cổ đông/khách lên đầu)', definition_en: 'Involving a legal or ethical obligation to act in the best financial interest of another party.', example_en: 'Board members have a fiduciary duty to protect shareholder value.', example_vi: 'Thành viên hội đồng quản trị có nghĩa vụ ủy thác bảo vệ giá trị cổ đông.', status: 'new', isCustom: false, isAI: false },
+      { id: 'biz-12', word: 'oligopoly', phonetic: '/ˌɒl.ɪˈɡɒp.əl.i/', partOfSpeech: 'n', topic: 'Business & Startups', level: 'C2', meaning_vi: 'Độc quyền nhóm', definition_en: 'A market structure in which a small number of large firms dominate an industry.', example_en: 'The cloud computing sector operates largely as a global oligopoly.', example_vi: 'Lĩnh vực điện toán đám mây vận hành phần lớn như một thế độc quyền nhóm toàn cầu.', status: 'new', isCustom: false, isAI: false },
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    const STORAGE_KEYS = {
+      VOCAB: 'lexiforge_vocab_v2',
+      API_KEY: 'lexiforge_gemini_key_v1',
+      THEME: 'lexiforge_theme_v1',
+      ACCENT: 'lexiforge_accent_v1'
+    };
+
+    let state = {
+      vocab: [],
+      filtered: [],
+      currentIndex: 0,
+      isFlipped: false,
+      mode: 'flashcards',
+      hubTab: 'pdf',
+      accent: localStorage.getItem(STORAGE_KEYS.ACCENT) || 'en-US',
+      apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
+      pdfExtracted: [],
+      pendingConsentResolver: null,
+      quiz: {
+        questions: [],
+        index: 0,
+        score: 0,
+        answered: false
+      }
+    };
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.VOCAB) || localStorage.getItem('lexiforge_vocab_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.vocab = Array.isArray(parsed) && parsed.length > 0 ? parsed : structuredClone(SEED_VOCABULARY);
+        } else {
+          state.vocab = structuredClone(SEED_VOCABULARY);
+          persistVocab();
+        }
+      } catch {
+        state.vocab = structuredClone(SEED_VOCABULARY);
+      }
+
+      updateAccentUI();
+      updateApiStatusUI();
+      populateTopicFilters();
+      applyFilters();
+      switchMode('flashcards');
+      switchHubTab('pdf');
+      setupDragAndDrop();
+      setupKeyboardShortcuts();
+    }
+
+    function persistVocab() {
+      localStorage.setItem(STORAGE_KEYS.VOCAB, JSON.stringify(state.vocab));
+    }
+
+    // ==================== RESPONSIBLE AI GUARDRAILS ====================
+    function redactSensitivePII(text) {
+      let redactedCount = 0;
+      let cleaned = text.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, () => {
+        redactedCount++;
+        return '[REDACTED_EMAIL]';
+      });
+      cleaned = cleaned.replace(/(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?)\d{3,4}[-.\s]?\d{3,4}\b/g, (match) => {
+        if (match.replace(/\D/g, '').length >= 9) {
+          redactedCount++;
+          return '[REDACTED_PHONE]';
+        }
+        return match;
+      });
+      return { cleaned, redactedCount };
+    }
+
+    function askPdfPrivacyConsent(fileName, redactedCount) {
+      return new Promise((resolve) => {
+        state.pendingConsentResolver = resolve;
+        document.getElementById('consent-filename').textContent = fileName;
+        const piiBox = document.getElementById('consent-pii-summary');
+        if (redactedCount > 0) {
+          piiBox.innerHTML = `🛡️ <strong>Bộ lọc PII đã phát hiện và che ${redactedCount} thông tin nhạy cảm (email/SĐT)</strong> trước khi gửi dữ liệu.`;
+        } else {
+          piiBox.innerHTML = `🛡️ <strong>Bộ lọc PII đã quét văn bản:</strong> Không phát hiện email/SĐT rõ ràng. Chỉ 12.000 ký tự đầu tiên được dùng để trích xuất thuật ngữ.`;
+        }
+        document.getElementById('pdf-consent-modal').classList.remove('hidden');
+      });
+    }
+
+    function resolvePdfConsent(choice) {
+      document.getElementById('pdf-consent-modal').classList.add('hidden');
+      if (state.pendingConsentResolver) {
+        state.pendingConsentResolver(choice);
+        state.pendingConsentResolver = null;
+      }
+    }
+
+    // ==================== UI HELPERS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white'
+      };
+      const toast = document.createElement('div');
+      toast.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleAccent() {
+      state.accent = state.accent === 'en-US' ? 'en-GB' : 'en-US';
+      localStorage.setItem(STORAGE_KEYS.ACCENT, state.accent);
+      updateAccentUI();
+      showToast(`Đã chuyển giọng đọc sang ${state.accent === 'en-US' ? 'Anh-Mỹ (en-US)' : 'Anh-Anh (en-GB)'}`, 'info');
+    }
+
+    function updateAccentUI() {
+      document.getElementById('btn-accent').textContent = state.accent === 'en-US' ? '🇺🇸 US' : '🇬🇧 UK';
+    }
+
+    // ==================== SPEECH SYNTHESIS ====================
+    function speakText(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt không hỗ trợ phát âm Web Speech API.', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = state.accent;
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find(v => v.lang.toLowerCase().startsWith(state.accent.toLowerCase()));
+      if (matched) utter.voice = matched;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentWord(rate = 1.0) {
+      const item = state.filtered[state.currentIndex];
+      if (item) speakText(item.word, rate);
+    }
+
+    function speakCurrentExample() {
+      const item = state.filtered[state.currentIndex];
+      if (item && item.example_en) speakText(item.example_en, 0.95);
+    }
+
+    // ==================== NAVIGATION & FILTERS ====================
+    function switchMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${mode}`).classList.remove('hidden');
+
+      const filterBar = document.getElementById('filter-bar');
+      if (mode === 'flashcards' || mode === 'quiz') {
+        filterBar.classList.remove('hidden');
+      } else {
+        filterBar.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.mode-btn, .mmode-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-[#114b9b]', 'dark:text-sky-300', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'dark:text-slate-400');
+      });
+      [`nav-${mode}`, `mnav-${mode}`].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('bg-white', 'dark:bg-slate-700', 'text-[#114b9b]', 'dark:text-sky-300', 'shadow-sm');
+          el.classList.remove('text-slate-600', 'dark:text-slate-400');
+        }
+      });
+
+      if (mode === 'quiz') startQuiz();
+      if (mode === 'table') renderTable();
+      if (mode === 'flashcards') renderFlashcard();
+    }
+
+    function switchHubTab(tab) {
+      state.hubTab = tab;
+      document.querySelectorAll('.hub-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`hub-panel-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.hub-tab').forEach(btn => {
+        btn.classList.remove('bg-[#114b9b]', 'text-white', 'shadow-sm');
+        btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+      });
+      const active = document.getElementById(`hubtab-${tab}`);
+      active.classList.add('bg-[#114b9b]', 'text-white', 'shadow-sm');
+      active.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+    }
+
+    function populateTopicFilters(selectTopicValue = null) {
+      const select = document.getElementById('filter-topic');
+      const datalist = document.getElementById('topic-suggestions');
+      const currentVal = selectTopicValue !== null ? selectTopicValue : (select.value || 'ALL');
+
+      const topics = [...new Set(state.vocab.map(v => v.topic).filter(Boolean))];
+      select.innerHTML = `<option value="ALL">Tất cả chủ đề (${state.vocab.length})</option>` +
+        topics.map(t => {
+          const count = state.vocab.filter(v => v.topic === t).length;
+          return `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${count})</option>`;
+        }).join('');
+
+      datalist.innerHTML = topics.map(t => `<option value="${escapeHtml(t)}">`).join('');
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = 'ALL';
+      }
+    }
+
+    function applyFilters() {
+      const topic = document.getElementById('filter-topic').value;
+      const level = document.getElementById('filter-level').value;
+      const status = document.getElementById('filter-status').value;
+
+      state.filtered = state.vocab.filter(item => {
+        if (topic !== 'ALL' && item.topic !== topic) return false;
+        if (level !== 'ALL' && item.level !== level) return false;
+        if (status === 'new' && item.status !== 'new') return false;
+        if (status === 'mastered' && item.status !== 'mastered') return false;
+        if (status === 'custom' && !item.isCustom) return false;
+        if (status === 'ai' && !item.isAI) return false;
+        return true;
+      });
+
+      state.filtered.sort((a, b) => {
+        const scoreA = (a.isCustom && a.status === 'new') ? 0 : (a.status === 'new' ? 1 : 2);
+        const scoreB = (b.isCustom && b.status === 'new') ? 0 : (b.status === 'new' ? 1 : 2);
+        return scoreA - scoreB;
+      });
+
+      state.currentIndex = 0;
+      state.isFlipped = false;
+      updateProgressBar();
+      renderFlashcard();
+      if (state.mode === 'quiz') startQuiz();
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-topic').value = 'ALL';
+      document.getElementById('filter-level').value = 'ALL';
+      document.getElementById('filter-status').value = 'ALL';
+      applyFilters();
+    }
+
+    function updateProgressBar() {
+      const topic = document.getElementById('filter-topic').value;
+      const level = document.getElementById('filter-level').value;
+      const scope = state.vocab.filter(item =>
+        (topic === 'ALL' || item.topic === topic) &&
+        (level === 'ALL' || item.level === level)
+      );
+      const mastered = scope.filter(i => i.status === 'mastered').length;
+      const total = scope.length;
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('progress-text').textContent = `${mastered}/${total} (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    // ==================== FLASHCARDS ENGINE ====================
+    function renderFlashcard() {
+      const emptyEl = document.getElementById('fc-empty');
+      const stageEl = document.getElementById('fc-stage');
+
+      if (state.filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        stageEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      stageEl.classList.remove('hidden');
+
+      if (state.currentIndex >= state.filtered.length) state.currentIndex = 0;
+      const item = state.filtered[state.currentIndex];
+
+      const inner = document.getElementById('flashcard-inner');
+      if (state.isFlipped) inner.classList.add('rotate-y-180');
+      else inner.classList.remove('rotate-y-180');
+
+      document.getElementById('fc-counter').textContent = `Thẻ ${state.currentIndex + 1} / ${state.filtered.length}`;
+      document.getElementById('fc-level').textContent = item.level || 'B1';
+      document.getElementById('fc-topic').textContent = item.topic || 'General';
+      document.getElementById('fc-custom-badge').classList.toggle('hidden', !item.isCustom);
+      document.getElementById('fc-ai-badge').classList.toggle('hidden', !item.isAI);
+      document.getElementById('fc-ai-disclaimer').classList.toggle('hidden', !item.isAI);
+
+      const pill = document.getElementById('fc-status-pill');
+      if (item.status === 'mastered') {
+        pill.textContent = '✓ Đã thuộc';
+        pill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shrink-0';
+      } else {
+        pill.textContent = '• Cần ôn';
+        pill.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 shrink-0';
+      }
+
+      document.getElementById('fc-pos').textContent = item.partOfSpeech || '';
+      document.getElementById('fc-word').textContent = item.word;
+      document.getElementById('fc-phonetic').textContent = item.phonetic || '';
+
+      document.getElementById('fc-back-word').textContent = `${item.word} (${item.partOfSpeech || 'n'})`;
+      document.getElementById('fc-meaning-vi').textContent = item.meaning_vi || 'Chưa có nghĩa tiếng Việt';
+      document.getElementById('fc-def-en').textContent = item.definition_en || 'No English definition provided.';
+      document.getElementById('fc-example-en').innerHTML = highlightWordInSentence(item.example_en || '', item.word);
+      document.getElementById('fc-example-vi').textContent = item.example_vi || '';
+
+      const sourceBox = document.getElementById('fc-source-box');
+      if (item.source_quote) {
+        sourceBox.classList.remove('hidden');
+        document.getElementById('fc-source-quote').textContent = `"${item.source_quote}"`;
+      } else {
+        sourceBox.classList.add('hidden');
+      }
+    }
+
+    function flipCard() {
+      if (state.filtered.length === 0) return;
+      state.isFlipped = !state.isFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.isFlipped);
+    }
+
+    function nextCard() {
+      if (state.filtered.length === 0) return;
+      state.isFlipped = false;
+      state.currentIndex = (state.currentIndex + 1) % state.filtered.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      if (state.filtered.length === 0) return;
+      state.isFlipped = false;
+      state.currentIndex = (state.currentIndex - 1 + state.filtered.length) % state.filtered.length;
+      renderFlashcard();
+    }
+
+    function shuffleFiltered() {
+      for (let i = state.filtered.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.filtered[i], state.filtered[j]] = [state.filtered[j], state.filtered[i]];
+      }
+      state.currentIndex = 0;
+      state.isFlipped = false;
+      renderFlashcard();
+      showToast('Đã xáo trộn thứ tự thẻ!', 'info');
+    }
+
+    function markCard(newStatus) {
+      const item = state.filtered[state.currentIndex];
+      if (!item) return;
+
+      const target = state.vocab.find(v => v.id === item.id);
+      if (target) {
+        target.status = newStatus;
+        persistVocab();
+      }
+      updateProgressBar();
+
+      const statusFilter = document.getElementById('filter-status').value;
+      if ((statusFilter === 'new' && newStatus === 'mastered') || (statusFilter === 'mastered' && newStatus === 'new')) {
+        state.filtered.splice(state.currentIndex, 1);
+        if (state.currentIndex >= state.filtered.length) state.currentIndex = 0;
+        state.isFlipped = false;
+        renderFlashcard();
+      } else {
+        if (newStatus === 'new') {
+          const [moved] = state.filtered.splice(state.currentIndex, 1);
+          state.filtered.push(moved);
+          state.isFlipped = false;
+          renderFlashcard();
+        } else {
+          nextCard();
+        }
+      }
+      showToast(newStatus === 'mastered' ? `Đã đánh dấu thuộc "${item.word}"` : `Sẽ lặp lại "${item.word}" sau`, newStatus === 'mastered' ? 'success' : 'info');
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (state.mode !== 'flashcards') return;
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (!document.getElementById('api-modal').classList.contains('hidden')) return;
+        if (!document.getElementById('pdf-consent-modal').classList.contains('hidden')) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          nextCard();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          prevCard();
+        } else if (e.key.toLowerCase() === 'a') {
+          e.preventDefault();
+          speakCurrentWord(1.0);
+        }
+      });
+    }
+
+    // ==================== MINI QUIZ ENGINE ====================
+    function startQuiz() {
+      const emptyEl = document.getElementById('quiz-empty');
+      const cardEl = document.getElementById('quiz-card');
+      const resultEl = document.getElementById('quiz-result');
+
+      resultEl.classList.add('hidden');
+      if (state.filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        cardEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      cardEl.classList.remove('hidden');
+
+      const typePref = document.getElementById('quiz-type').value;
+      const pool = [...state.filtered].sort(() => Math.random() - 0.5).slice(0, 10);
+
+      state.quiz.questions = pool.map(item => {
+        const canCloze = item.example_en && item.example_en.toLowerCase().includes(item.word.toLowerCase());
+        let qType = typePref;
+        if (qType === 'mixed') qType = (canCloze && Math.random() > 0.5) ? 'cloze' : 'meaning';
+        if (qType === 'cloze' && !canCloze) qType = 'meaning';
+
+        const distractors = state.vocab
+          .filter(v => v.id !== item.id && v.meaning_vi && v.word)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3);
+
+        const options = [item, ...distractors]
+          .sort(() => Math.random() - 0.5)
+          .map(opt => ({
+            id: opt.id,
+            label: qType === 'meaning' ? opt.meaning_vi : opt.word,
+            isCorrect: opt.id === item.id
+          }));
+
+        return { item, qType, options };
+      });
+
+      state.quiz.index = 0;
+      state.quiz.score = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quiz.questions[state.quiz.index];
+      state.quiz.answered = false;
+
+      document.getElementById('quiz-progress').textContent = `Câu ${state.quiz.index + 1} / ${state.quiz.questions.length}`;
+      document.getElementById('quiz-score').textContent = `Điểm: ${state.quiz.score}`;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const badge = document.getElementById('quiz-badge');
+      const qText = document.getElementById('quiz-question');
+      const hint = document.getElementById('quiz-hint');
+      const audioBtn = document.getElementById('quiz-audio-btn');
+
+      if (q.qType === 'meaning') {
+        badge.textContent = `Chọn nghĩa đúng • ${q.item.level}`;
+        qText.textContent = q.item.word;
+        hint.textContent = `${q.item.phonetic || ''} (${q.item.partOfSpeech || ''}) — ${q.item.topic}`;
+        audioBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = `Điền từ vào chỗ trống • ${q.item.level}`;
+        const regex = new RegExp(`\\b${escapeRegExp(q.item.word)}\\b`, 'gi');
+        qText.textContent = q.item.example_en.replace(regex, '________');
+        hint.textContent = q.item.example_vi ? `Gợi ý: ${q.item.example_vi}` : `Nghĩa: ${q.item.meaning_vi}`;
+        audioBtn.classList.add('hidden');
+      }
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn w-full text-left px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-[#114b9b] dark:hover:border-sky-500 font-medium text-sm transition flex items-center gap-3';
+        btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center text-xs font-bold shrink-0">${String.fromCharCode(65 + idx)}</span><span>${escapeHtml(opt.label)}</span>`;
+        btn.onclick = () => selectQuizOption(idx);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function speakQuizWord() {
+      const q = state.quiz.questions[state.quiz.index];
+      if (q) speakText(q.item.word, 1.0);
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+
+      const q = state.quiz.questions[state.quiz.index];
+      const chosen = q.options[selectedIdx];
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (q.options[i].isCorrect) {
+          b.classList.add('!bg-emerald-50', 'dark:!bg-emerald-950/50', '!border-emerald-500', 'text-emerald-800', 'dark:text-emerald-200');
+        } else if (i === selectedIdx && !chosen.isCorrect) {
+          b.classList.add('!bg-rose-50', 'dark:!bg-rose-950/50', '!border-rose-500', 'text-rose-800', 'dark:text-rose-200');
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      if (chosen.isCorrect) {
+        state.quiz.score++;
+        document.getElementById('quiz-score').textContent = `Điểm: ${state.quiz.score}`;
+        fb.className = 'mt-5 p-4 rounded-2xl text-sm bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-900';
+        fb.innerHTML = `<strong>Chính xác!</strong> "${escapeHtml(q.item.word)}" nghĩa là <em>${escapeHtml(q.item.meaning_vi)}</em>.`;
+      } else {
+        fb.className = 'mt-5 p-4 rounded-2xl text-sm bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-900';
+        fb.innerHTML = `<strong>Chưa đúng.</strong> Đáp án là <strong>${escapeHtml(q.item.word)}</strong> — <em>${escapeHtml(q.item.meaning_vi)}</em>.`;
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = state.quiz.index === state.quiz.questions.length - 1 ? 'Xem kết quả →' : 'Câu tiếp theo →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (state.quiz.index < state.quiz.questions.length - 1) {
+        state.quiz.index++;
+        renderQuizQuestion();
+      } else {
+        document.getElementById('quiz-card').classList.add('hidden');
+        const res = document.getElementById('quiz-result');
+        res.classList.remove('hidden');
+        const pct = Math.round((state.quiz.score / state.quiz.questions.length) * 100);
+        document.getElementById('quiz-final-score').textContent = `Bạn đạt ${state.quiz.score}/${state.quiz.questions.length} câu đúng (${pct}%)`;
+      }
+    }
+
+    // ==================== GEMINI API INTEGRATION ====================
+    function openApiModal() {
+      document.getElementById('api-key-input').value = state.apiKey;
+      document.getElementById('api-modal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('api-key-input').value.trim();
+      state.apiKey = key;
+      localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+      updateApiStatusUI();
+      closeApiModal();
+      showToast(key ? 'Đã lưu Gemini API Key thành công!' : 'Đã xóa API Key.', key ? 'success' : 'info');
+    }
+
+    function clearApiKey() {
+      state.apiKey = '';
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      document.getElementById('api-key-input').value = '';
+      updateApiStatusUI();
+      showToast('Đã xóa API Key khỏi trình duyệt.', 'info');
+    }
+
+    function updateApiStatusUI() {
+      const dot = document.getElementById('api-dot');
+      dot.className = state.apiKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    async function callGeminiJSON(prompt) {
+      if (!state.apiKey) {
+        openApiModal();
+        throw new Error('Vui lòng nhập Gemini API Key để sử dụng tính năng AI.');
+      }
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.35
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        throw new Error(errBody?.error?.message || `Lỗi API (${response.status})`);
+      }
+
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('Gemini không trả về dữ liệu.');
+      return JSON.parse(rawText);
+    }
+
+    // ==================== HUB A: PDF EXTRACTOR + RESPONSIBLE AI ====================
+    const ENGLISH_STOPWORDS = new Set([
+      'about','above','after','again','against','almost','along','already','although','always','among','another','around','because','before','behind','below','between','beyond','cannot','could','during','either','enough','every','example','first','following','found','general','given','great','having','however','important','including','instead','large','later','might','never','often','other','others','people','place','point','possible','present','problem','public','rather','really','right','second','several','should','since','small','something','sometimes','state','still','study','system','their','there','these','thing','things','think','those','though','three','through','together','under','until','using','various','water','where','which','while','within','without','world','would','years','young','being','doing','going','making','taking','coming','looking','working','getting','called','based','different','number','information','section','chapter','figure','table','page','pages','university','press','copyright','rights','reserved'
+    ]);
+
+    function setupDragAndDrop() {
+      const dz = document.getElementById('pdf-dropzone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dz.classList.add('border-[#114b9b]', 'bg-sky-50/50', 'dark:bg-sky-950/20');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dz.classList.remove('border-[#114b9b]', 'bg-sky-50/50', 'dark:bg-sky-950/20');
+        });
+      });
+      dz.addEventListener('drop', (e) => {
+        const file = e.dataTransfer.files[0];
+        if (file && file.type === 'application/pdf') {
+          processPdfFile(file);
+        } else {
+          showToast('Vui lòng chỉ chọn file định dạng .pdf', 'warning');
+        }
+      });
+    }
+
+    function handlePdfSelect(event) {
+      const file = event.target.files[0];
+      if (file) processPdfFile(file);
+      event.target.value = '';
+    }
+
+    async function processPdfFile(file) {
+      const loadingEl = document.getElementById('pdf-loading');
+      const loadingText = document.getElementById('pdf-loading-text');
+      const resultsEl = document.getElementById('pdf-results-container');
+
+      loadingEl.classList.remove('hidden');
+      resultsEl.classList.add('hidden');
+      loadingText.textContent = `Đang đọc nội dung file "${file.name}" bằng PDF.js...`;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const maxPages = Math.min(pdf.numPages, 15);
+        let fullText = '';
+
+        for (let p = 1; p <= maxPages; p++) {
+          const page = await pdf.getPage(p);
+          const textContent = await page.getTextContent();
+          fullText += textContent.items.map(i => i.str).join(' ') + '\n';
+        }
+
+        if (fullText.trim().length < 30) {
+          throw new Error('Không trích xuất được văn bản (file PDF có thể là ảnh scan).');
+        }
+
+        const cleanFileName = file.name.replace(/\.pdf$/i, '').slice(0, 35);
+        const usePiiFilter = document.getElementById('pii-redact-toggle').checked;
+        const { cleaned: sanitizedText, redactedCount } = usePiiFilter
+          ? redactSensitivePII(fullText)
+          : { cleaned: fullText, redactedCount: 0 };
+
+        let processingMode = state.apiKey ? 'ai' : 'local';
+        if (state.apiKey) {
+          loadingEl.classList.add('hidden');
+          const consentChoice = await askPdfPrivacyConsent(file.name, redactedCount);
+          if (consentChoice === 'cancel') return;
+          processingMode = consentChoice;
+          loadingEl.classList.remove('hidden');
+        }
+
+        if (processingMode === 'ai') {
+          loadingText.textContent = 'Đang gửi đoạn trích (đã lọc PII) cho Gemini AI phân tích thuật ngữ...';
+          const snippet = sanitizedText.slice(0, 12000);
+          const prompt = `You are an expert English lexicographer for Vietnamese learners.
+Analyze the following text extracted from a PDF document and extract 12 of the most valuable, domain-specific or academic English vocabulary words/terms.
+Return a strict JSON object with this exact schema:
+{
+  "topic": "Short concise topic name matching the PDF content (max 4 words)",
+  "words": [
+    {
+      "word": "english word or term",
+      "phonetic": "/IPA/",
+      "partOfSpeech": "n/v/adj/adv",
+      "level": "A1|A2|B1|B2|C1|C2",
+      "meaning_vi": "Accurate contextual Vietnamese meaning",
+      "definition_en": "Clear English definition",
+      "example_en": "Natural example sentence using the word",
+      "example_vi": "Vietnamese translation of the example",
+      "source_quote": "Short verbatim sentence from the PDF containing or relating to this word"
+    }
+  ]
+}
+PDF TEXT:
+${snippet}`;
+
+          const aiResult = await callGeminiJSON(prompt);
+          state.pdfExtracted = (aiResult.words || []).map((w, idx) => ({
+            ...w,
+            id: `pdf-${Date.now()}-${idx}`,
+            topic: aiResult.topic || `PDF: ${cleanFileName}`,
+            status: 'new',
+            isCustom: false,
+            isAI: true,
+            checked: true
+          }));
+          document.getElementById('pdf-topic-name').value = aiResult.topic || `PDF: ${cleanFileName}`;
+          document.getElementById('pdf-mode-note').textContent = `✨ Gemini AI đã lọc ${state.pdfExtracted.length} thuật ngữ (đã ẩn danh ${redactedCount} PII). Hãy kiểm tra nghĩa trước khi lưu.`;
+          showToast('AI đã trích xuất xong từ vựng từ PDF!', 'success');
+        } else {
+          loadingText.textContent = 'Đang dùng Local NLP (100% Offline) lọc từ học thuật...';
+          const words = extractAcademicWordsLocal(sanitizedText, 18);
+          const topicLabel = `PDF: ${cleanFileName}`;
+          state.pdfExtracted = words.map((w, idx) => ({
+            id: `pdf-local-${Date.now()}-${idx}`,
+            word: w.word,
+            phonetic: '',
+            partOfSpeech: 'n/v',
+            topic: topicLabel,
+            level: w.word.length >= 10 ? 'C1' : 'B2',
+            meaning_vi: '',
+            definition_en: `Extracted locally from ${file.name} (${w.count}x)`,
+            example_en: w.sentence || '',
+            example_vi: '',
+            source_quote: w.sentence || '',
+            status: 'new',
+            isCustom: false,
+            isAI: false,
+            checked: true
+          }));
+          document.getElementById('pdf-topic-name').value = topicLabel;
+          document.getElementById('pdf-mode-note').textContent = `⚡ Chế độ Offline Local NLP: Đã lọc ${state.pdfExtracted.length} từ học thuật mà không gửi dữ liệu ra ngoài.`;
+          showToast('Đã trích xuất từ vựng bằng Local NLP!', 'info');
+        }
+
+        renderPdfPreview();
+        resultsEl.classList.remove('hidden');
+      } catch (err) {
+        showToast(`Lỗi đọc PDF: ${err.message}`, 'error');
+      } finally {
+        loadingEl.classList.add('hidden');
+      }
+    }
+
+    function extractAcademicWordsLocal(text, limit = 18) {
+      const sentences = text.split(/(?<=[.!?])\s+/);
+      const matches = text.match(/\b[a-zA-Z]{7,20}\b/g) || [];
+      const freq = new Map();
+      const existingSet = new Set(state.vocab.map(v => v.word.toLowerCase()));
+
+      for (const raw of matches) {
+        const w = raw.toLowerCase();
+        if (ENGLISH_STOPWORDS.has(w) || existingSet.has(w)) continue;
+        freq.set(w, (freq.get(w) || 0) + 1);
+      }
+
+      return [...freq.entries()]
+        .sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)
+        .slice(0, limit)
+        .map(([word, count]) => {
+          const foundSent = sentences.find(s => s.toLowerCase().includes(word) && s.length < 180) || '';
+          return { word, count, sentence: foundSent.trim() };
+        });
+    }
+
+    function renderPdfPreview() {
+      const list = document.getElementById('pdf-words-list');
+      list.innerHTML = state.pdfExtracted.map((item, idx) => `
+        <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-start gap-3">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="state.pdfExtracted[${idx}].checked = this.checked" class="mt-1 w-4 h-4 rounded text-[#114b9b]" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(item.word)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#114b9b]/10 text-[#114b9b] dark:bg-sky-900/50 dark:text-sky-300">${escapeHtml(item.level)}</span>
+            </div>
+            <div class="text-xs font-mono text-slate-400">${escapeHtml(item.phonetic || '')} ${item.partOfSpeech ? `(${escapeHtml(item.partOfSpeech)})` : ''}</div>
+            <input type="text" value="${escapeHtml(item.meaning_vi)}" oninput="state.pdfExtracted[${idx}].meaning_vi = this.value" placeholder="Nhập hoặc sửa nghĩa tiếng Việt..." class="mt-1.5 w-full text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5" />
+            ${item.source_quote ? `<p class="mt-1.5 text-[11px] text-teal-700 dark:text-teal-300 italic line-clamp-1" title="${escapeHtml(item.source_quote)}">📄 "${escapeHtml(item.source_quote)}"</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function savePdfWords() {
+      const topicName = document.getElementById('pdf-topic-name').value.trim() || 'PDF Vocabulary';
+      const selected = state.pdfExtracted.filter(w => w.checked);
+      if (selected.length === 0) {
+        showToast('Hãy chọn ít nhất 1 từ để lưu.', 'warning');
+        return;
+      }
+
+      const existingWords = new Set(state.vocab.map(v => v.word.toLowerCase()));
+      let addedCount = 0;
+
+      selected.forEach(item => {
+        if (!existingWords.has(item.word.toLowerCase())) {
+          state.vocab.unshift({
+            id: item.id,
+            word: item.word,
+            phonetic: item.phonetic || '',
+            partOfSpeech: item.partOfSpeech || 'n',
+            topic: topicName,
+            level: item.level || 'B2',
+            meaning_vi: item.meaning_vi || '(Chưa nhập nghĩa)',
+            definition_en: item.definition_en || '',
+            example_en: item.example_en || '',
+            example_vi: item.example_vi || '',
+            source_quote: item.source_quote || '',
+            status: 'new',
+            isCustom: false,
+            isAI: Boolean(item.isAI)
+          });
+          existingWords.add(item.word.toLowerCase());
+          addedCount++;
+        }
+      });
+
+      persistVocab();
+      populateTopicFilters(topicName);
+      document.getElementById('filter-level').value = 'ALL';
+      document.getElementById('filter-status').value = 'ALL';
+      applyFilters();
+      document.getElementById('pdf-results-container').classList.add('hidden');
+      switchMode('flashcards');
+      showToast(`Đã lưu ${addedCount} từ mới vào chủ đề "${topicName}"!`, 'success');
+    }
+
+    // ==================== HUB B: CUSTOM WORD + AI AUTOFILL ====================
+    let lastAutoFilledWithAI = false;
+
+    async function autoFillWordWithAI() {
+      const word = document.getElementById('cw-word').value.trim();
+      if (!word) {
+        showToast('Hãy nhập từ tiếng Anh trước khi bấm tự điền AI.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-ai-autofill');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin inline-block"></span> Đang tra AI...`;
+
+      try {
+        const prompt = `Provide accurate English-Vietnamese dictionary details for the word or phrase: "${word}".
+Return a single strict JSON object with these keys:
+{
+  "phonetic": "/IPA pronunciation/",
+  "partOfSpeech": "n|v|adj|adv|phrase",
+  "level": "A1|A2|B1|B2|C1|C2",
+  "topic": "Best fitting short English topic name",
+  "meaning_vi": "Concise, natural Vietnamese meaning",
+  "definition_en": "Clear English definition",
+  "example_en": "Practical real-world English sentence using the word",
+  "example_vi": "Vietnamese translation of the example"
+}`;
+        const data = await callGeminiJSON(prompt);
+        document.getElementById('cw-phonetic').value = data.phonetic || '';
+        document.getElementById('cw-pos').value = data.partOfSpeech || 'n';
+        if (['A1','A2','B1','B2','C1','C2'].includes(data.level)) {
+          document.getElementById('cw-level').value = data.level;
+        }
+        if (data.topic) document.getElementById('cw-topic').value = data.topic;
+        document.getElementById('cw-meaning-vi').value = data.meaning_vi || '';
+        document.getElementById('cw-def-en').value = data.definition_en || '';
+        document.getElementById('cw-ex-en').value = data.example_en || '';
+        document.getElementById('cw-ex-vi').value = data.example_vi || '';
+        lastAutoFilledWithAI = true;
+        showToast(`AI đã điền xong thông tin cho "${word}"!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function saveCustomWord(e) {
+      e.preventDefault();
+      const word = document.getElementById('cw-word').value.trim();
+      const meaningVi = document.getElementById('cw-meaning-vi').value.trim();
+      if (!word || !meaningVi) return;
+
+      const topic = document.getElementById('cw-topic').value.trim() || 'Personal';
+      const newObj = {
+        id: `custom-${Date.now()}`,
+        word,
+        phonetic: document.getElementById('cw-phonetic').value.trim(),
+        partOfSpeech: document.getElementById('cw-pos').value.trim() || 'n',
+        topic,
+        level: document.getElementById('cw-level').value,
+        meaning_vi: meaningVi,
+        definition_en: document.getElementById('cw-def-en').value.trim(),
+        example_en: document.getElementById('cw-ex-en').value.trim(),
+        example_vi: document.getElementById('cw-ex-vi').value.trim(),
+        status: 'new',
+        isCustom: document.getElementById('cw-is-hard').checked,
+        isAI: lastAutoFilledWithAI
+      };
+
+      state.vocab.unshift(newObj);
+      lastAutoFilledWithAI = false;
+      persistVocab();
+      populateTopicFilters(topic);
+      applyFilters();
+      document.getElementById('custom-word-form').reset();
+      document.getElementById('cw-is-hard').checked = true;
+      showToast(`Đã thêm "${word}" vào kho từ vựng!`, 'success');
+    }
+
+    // ==================== HUB C: AI TOPIC GENERATOR ====================
+    async function generateTopicWithAI(e) {
+      e.preventDefault();
+      const topic = document.getElementById('ai-topic-input').value.trim();
+      const level = document.getElementById('ai-level-input').value;
+      const count = parseInt(document.getElementById('ai-count-input').value, 10) || 10;
+
+      const btn = document.getElementById('btn-ai-generate');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin inline-block"></span> Gemini AI đang tạo ${count} từ vựng...`;
+
+      try {
+        const prompt = `Generate exactly ${count} practical, high-value English vocabulary words or terms for the topic "${topic}" strictly at CEFR level ${level}.
+Return a strict JSON array of objects with this exact schema:
+[
+  {
+    "word": "english word or term",
+    "phonetic": "/IPA/",
+    "partOfSpeech": "n|v|adj|adv|phrase",
+    "level": "${level}",
+    "meaning_vi": "Accurate contextual Vietnamese meaning",
+    "definition_en": "Clear English definition",
+    "example_en": "Natural real-world sentence using the word",
+    "example_vi": "Vietnamese translation of the example"
+  }
+]`;
+        const words = await callGeminiJSON(prompt);
+        if (!Array.isArray(words) || words.length === 0) {
+          throw new Error('AI không trả về danh sách từ hợp lệ.');
+        }
+
+        const existingWords = new Set(state.vocab.map(v => v.word.toLowerCase()));
+        let added = 0;
+        words.forEach((w, idx) => {
+          if (w.word && !existingWords.has(w.word.toLowerCase())) {
+            state.vocab.unshift({
+              id: `ai-${Date.now()}-${idx}`,
+              word: w.word,
+              phonetic: w.phonetic || '',
+              partOfSpeech: w.partOfSpeech || 'n',
+              topic,
+              level: w.level || level,
+              meaning_vi: w.meaning_vi || '',
+              definition_en: w.definition_en || '',
+              example_en: w.example_en || '',
+              example_vi: w.example_vi || '',
+              status: 'new',
+              isCustom: false,
+              isAI: true
+            });
+            existingWords.add(w.word.toLowerCase());
+            added++;
+          }
+        });
+
+        persistVocab();
+        populateTopicFilters(topic);
+        document.getElementById('filter-level').value = 'ALL';
+        document.getElementById('filter-status').value = 'ALL';
+        applyFilters();
+        switchMode('flashcards');
+        showToast(`✨ Đã tạo ${added} từ vựng cho chủ đề "${topic}"!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    // ==================== VIEW 4: VOCABULARY TABLE & BACKUP ====================
+    function renderTable() {
+      const q = document.getElementById('table-search').value.trim().toLowerCase();
+      const rows = state.vocab.filter(item =>
+        !q ||
+        item.word.toLowerCase().includes(q) ||
+        (item.meaning_vi || '').toLowerCase().includes(q) ||
+        (item.topic || '').toLowerCase().includes(q) ||
+        (item.level || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('table-total-count').textContent = rows.length;
+      const tbody = document.getElementById('vocab-table-body');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">Không tìm thấy từ vựng nào.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(item => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2">
+              <button onclick="speakText('${escapeJs(item.word)}')" class="text-slate-400 hover:text-[#114b9b] transition" title="Nghe">🔊</button>
+              <div>
+                <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  ${escapeHtml(item.word)}
+                  ${item.isCustom ? '<span title="Từ hay quên" class="text-xs">🔥</span>' : ''}
+                  ${item.isAI ? '<span title="Nội dung do AI tạo" class="text-[10px] px-1.5 py-0.2 rounded bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300 font-semibold">AI</span>' : ''}
+                </div>
+                <div class="text-xs font-mono text-slate-400">${escapeHtml(item.phonetic || '')} <span class="font-sans">(${escapeHtml(item.partOfSpeech || '')})</span></div>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4">
+            <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#114b9b]/10 text-[#114b9b] dark:bg-sky-900/50 dark:text-sky-300 mr-1">${escapeHtml(item.level)}</span>
+            <span class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(item.topic)}</span>
+          </td>
+          <td class="py-3 px-4 max-w-xs">
+            <div class="font-medium text-slate-800 dark:text-slate-200">${escapeHtml(item.meaning_vi)}</div>
+            <div class="text-xs text-slate-400 truncate">${escapeHtml(item.example_en || '')}</div>
+          </td>
+          <td class="py-3 px-4">
+            <button onclick="toggleStatusById('${item.id}')" class="px-2.5 py-1 rounded-full text-xs font-semibold transition ${item.status === 'mastered' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'}">
+              ${item.status === 'mastered' ? '✓ Đã thuộc' : '• Cần ôn'}
+            </button>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="deleteWordById('${item.id}')" class="text-xs font-medium text-rose-500 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">Xóa</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleStatusById(id) {
+      const item = state.vocab.find(v => v.id === id);
+      if (!item) return;
+      item.status = item.status === 'mastered' ? 'new' : 'mastered';
+      persistVocab();
+      updateProgressBar();
+      renderTable();
+    }
+
+    function deleteWordById(id) {
+      state.vocab = state.vocab.filter(v => v.id !== id);
+      persistVocab();
+      populateTopicFilters();
+      applyFilters();
+      renderTable();
+      showToast('Đã xóa từ khỏi kho.', 'info');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state.vocab, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lexiforge-hcmcou-vocab-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file backup JSON!', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('File JSON không đúng định dạng mảng từ vựng.');
+          const existing = new Set(state.vocab.map(v => v.word.toLowerCase()));
+          let added = 0;
+          imported.forEach((item, idx) => {
+            if (item.word && !existing.has(item.word.toLowerCase())) {
+              state.vocab.unshift({
+                id: item.id || `imp-${Date.now()}-${idx}`,
+                word: item.word,
+                phonetic: item.phonetic || '',
+                partOfSpeech: item.partOfSpeech || 'n',
+                topic: item.topic || 'Imported',
+                level: item.level || 'B1',
+                meaning_vi: item.meaning_vi || '',
+                definition_en: item.definition_en || '',
+                example_en: item.example_en || '',
+                example_vi: item.example_vi || '',
+                source_quote: item.source_quote || '',
+                status: item.status === 'mastered' ? 'mastered' : 'new',
+                isCustom: Boolean(item.isCustom),
+                isAI: Boolean(item.isAI)
+              });
+              existing.add(item.word.toLowerCase());
+              added++;
+            }
+          });
+          persistVocab();
+          populateTopicFilters();
+          applyFilters();
+          renderTable();
+          showToast(`Đã nhập thành công ${added} từ vựng mới!`, 'success');
+        } catch (err) {
+          showToast(`Lỗi nhập JSON: ${err.message}`, 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetToSeed() {
+      if (!confirm('Khôi phục lại 60 từ vựng mặc định ban đầu? Toàn bộ từ tự thêm và tiến độ hiện tại sẽ bị xóa.')) return;
+      state.vocab = structuredClone(SEED_VOCABULARY);
+      persistVocab();
+      populateTopicFilters('ALL');
+      resetFilters();
+      renderTable();
+      showToast('Đã khôi phục dữ liệu mặc định!', 'info');
+    }
+
+    // ==================== UTILITIES ====================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function escapeRegExp(str) {
+      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightWordInSentence(sentence, word) {
+      if (!sentence || !word) return escapeHtml(sentence);
+      const safeSent = escapeHtml(sentence);
+      const regex = new RegExp(`(${escapeRegExp(escapeHtml(word))}[a-z]*)`, 'gi');
+      return safeSent.replace(regex, '<mark class="bg-sky-100 dark:bg-sky-900/70 text-[#114b9b] dark:text-sky-200 px-1 rounded font-semibold">$1</mark>');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
